@@ -452,3 +452,9 @@ input[type=checkbox],input[type=radio]{width:18px!important;height:18px;min-widt
 .gmtep b{flex:1;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gmtep small{color:var(--muted,#64748b);font-size:12px}
 .gmtep .chip{padding:3px 9px}
+
+/* 4.1.3: biểu đồ lượt truy cập 30 ngày */
+.ltc{display:flex;align-items:flex-end;gap:3px;height:110px;margin:10px 0 22px;padding-bottom:2px;border-bottom:1px solid var(--line,#dbe3f0)}
+.ltc span{flex:1;height:100%;display:flex;align-items:flex-end;position:relative}
+.ltc i{display:block;width:100%;min-height:2px;border-radius:3px 3px 0 0;background:var(--red2,#2F7BFF)}
+.ltc small{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:10px;color:var(--muted,#64748b);white-space:nowrap;margin-top:3px}
