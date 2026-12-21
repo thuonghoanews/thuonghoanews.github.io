@@ -123,6 +123,7 @@ function formTb(ma, daTai){
     {k:'tieuDe',label:'Tiêu đề',req:1}, {k:'loai',label:'Loại',type:'select',opts:OPT.loaiTb},
     {k:'noiDung',label:'Nội dung',type:'textarea',rows:8,req:1},
     {k:'anh',label:'Ảnh minh họa (không bắt buộc)',hint:'Bấm "Chọn ảnh từ máy" bên dưới, hoặc dán link ảnh bắt đầu bằng https://. Ảnh hiện công khai trên Bản tin – không dùng ảnh có giấy tờ, biển số, thông tin cá nhân.'},
+    {k:'video',label:'Video (không bắt buộc)',ph:'https://youtu.be/… hoặc link video Facebook, TikTok, Google Drive',hint:'Đăng video lên YouTube, fanpage Facebook, TikTok hoặc Google Drive (chia sẻ "Bất kỳ ai có đường liên kết") rồi dán link vào đây. Video phát ngay trong bài.'},
     {k:'chuyenMuc',label:'Chuyên mục',type:'select',opts:cmOpts}, {k:'toChuc',label:'Thuộc tổ chức (nếu là tin của đoàn thể)',type:'select',opts:tcOpts},
     {k:'doiTuong',label:'Gửi đến',type:'select',opts:dtOpts,hint:'Tin gửi riêng chỉ người đăng nhập thuộc đối tượng mới xem được.'},
     {k:'trangThai',label:'Trạng thái',type:'select',opts:can('nd.duyet')?['Nháp','Đã xuất bản','Lưu trữ']:[['Nháp','Nháp'],['Đã xuất bản','Gửi duyệt để xuất bản'],['Lưu trữ','Lưu trữ']]},
@@ -140,6 +141,9 @@ function formTb(ma, daTai){
       sel.onchange = () => { tay.style.display = sel.selectedIndex === sel.options.length - 1 ? '' : 'none'; if (tay.style.display === '') tay.focus(); };
       tay.oninput = () => { oTay.value = tay.value.trim() || '__tay'; }; } }
   { const fa = $('#f_anh'); if (fa) fa.closest('.f').insertAdjacentHTML('beforeend', `<div class="btns"><label class="btn ghost sm" style="cursor:pointer">${ic('image')} Chọn ảnh từ máy<input type="file" accept="image/*" hidden onchange="taiAnhTb(this.files[0])"></label><button type="button" class="btn ghost sm" onclick="$('#f_anh').value='';$('#tbAnhXem').innerHTML=''">Bỏ ảnh</button></div><div id="tbAnhXem">${t && tbAnh(t) ? `<img src="${esc(tbAnh(t))}" alt="" style="max-width:100%;border-radius:12px;margin-top:6px">` : ''}</div>`); }
+  { const fv = $('#f_video'); if (fv) { fv.closest('.f').insertAdjacentHTML('beforeend', '<div id="tbVidXem"></div>');
+      const xem = () => { const v = String(fv.value || '').trim(), x = videoNhung(v); $('#tbVidXem').innerHTML = !v ? '' : x ? `<small class="muted">✓ Nhận dạng video ${esc(x.nguon)}${x.src ? ' – sẽ phát ngay trong bài' : ' – hiện nút mở video'}</small>` : '<small style="color:var(--red)">Chưa nhận dạng được link. Dùng link YouTube, Facebook, TikTok hoặc Google Drive.</small>'; };
+      fv.oninput = xem; xem(); } }
   if (t && t.lichSu) $('#sheetBody').insertAdjacentHTML('beforeend', `<div class="card"><h3>Lịch sử chỉnh sửa</h3><div class="pre muted" style="font-size:13px">${esc(t.lichSu)}</div></div>`);
 }
 async function taiAnhTb(file) {

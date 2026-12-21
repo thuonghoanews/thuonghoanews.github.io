@@ -46,6 +46,7 @@ const IC = {
   print: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>',
   megaphone: '<path d="M3 10v4l13 5V5z"/><path d="M16 9a3 3 0 0 1 0 6M6 15l1 5h3l-1-4"/>',
+  play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -74,6 +75,7 @@ const LOGO_OLD = `<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect
 
 /* ---------- Tiện ích ---------- */
 const $ = s => document.querySelector(s);
+const $all = s => [...document.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const A = s => esc(JSON.stringify(String(s)));                     // tham số an toàn cho onclick
 const money = n => (Math.round(+n || 0)).toLocaleString('vi-VN');
@@ -290,20 +292,38 @@ function nenAnh(file) {
 /* ---------- Thông báo, tin: dùng chung ---------- */
 const SRC_C = { 'Trang tin xã': '#0B3B9E', 'Facebook': '#1877f2', 'Zalo': '#0068ff', 'Báo chí': '#44403c', 'Khác': '#78716c' };
 function tbTag(l) { return `<span class="tag ${l === 'Khẩn' ? 'r' : l === 'Họp thôn' ? 'w' : ''}">${esc(l || 'Tin chung')}</span>`; }
-function tbCard(t) { return `<button class="tb ${t.ghim === 'Có' ? 'pin' : ''}" onclick="openTb(${A(t.ma)})"><div class="h">${t.ghim === 'Có' ? '<span class="tag w">Ghim</span>' : ''}${tbTag(t.loai)}<span>${esc(t.ngay)}</span></div><b>${esc(t.tieuDe)}</b><p>${esc(t.noiDung)}</p></button>`; }
+function tbCard(t) { return `<button class="tb ${t.ghim === 'Có' ? 'pin' : ''}" onclick="openTb(${A(t.ma)})"><div class="h">${t.ghim === 'Có' ? '<span class="tag w">Ghim</span>' : ''}${tbTag(t.loai)}<span>${esc(t.ngay)}</span>${videoNhung(t.video) ? '<span class="tag">▶ Video</span>' : ''}</div><b>${esc(t.tieuDe)}</b><p>${esc(t.noiDung)}</p></button>`; }
 /* 4.1.2: Bản tin thôn trình bày kiểu trang báo – tin chính ảnh lớn, các tin sau có ảnh nhỏ bên phải */
-function tbAnh(t) { return t && t.anh && typeof anhSrc === 'function' ? anhSrc(t.anh) : ''; }
+function tbAnh(t) { const a = t && t.anh && typeof anhSrc === 'function' ? anhSrc(t.anh) : ''; if (a) return a; const v = t && videoNhung(t.video); return v && v.anh || ''; }
+/* 4.1.3: video nhúng từ YouTube, Facebook, TikTok, Google Drive – phát ngay trong bài, không tải tệp lên máy chủ */
+function videoNhung(u) {
+  u = String(u || '').trim(); if (!/^https:\/\//i.test(u)) return null; let m;
+  if ((m = u.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})/i)))
+    return { src: 'https://www.youtube-nocookie.com/embed/' + m[1] + '?rel=0&playsinline=1', anh: 'https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg', doc: /shorts\//i.test(u), nguon: 'YouTube', link: u };
+  if ((m = u.match(/tiktok\.com\/@[^/]+\/video\/(\d+)/i))) return { src: 'https://www.tiktok.com/embed/v2/' + m[1], doc: true, nguon: 'TikTok', link: u };
+  if ((m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]{20,})/i))) return { src: 'https://drive.google.com/file/d/' + m[1] + '/preview', nguon: 'Google Drive', link: u };
+  if (/^https:\/\/((www|m|web)\.)?(facebook\.com|fb\.watch)\//i.test(u)) return { src: 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(u) + '&show_text=false', doc: /\/reel\//i.test(u), nguon: 'Facebook', link: u };
+  if (/^https:\/\/vt\.tiktok\.com\//i.test(u)) return { src: '', nguon: 'TikTok', link: u };
+  return null;
+}
+function videoHtml(t) {
+  const v = videoNhung(t && t.video); if (!v) return '';
+  if (!v.src) return `<a class="btn ghost" href="${esc(v.link)}" target="_blank" rel="noopener">${ic('play')} Xem video trên ${esc(v.nguon)}</a>`;
+  return `<div class="vnhung ${v.doc ? 'doc' : ''}"><iframe src="${esc(v.src)}" title="Video" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <a class="muted vlink" href="${esc(v.link)}" target="_blank" rel="noopener">Không xem được? Mở video trên ${esc(v.nguon)} ›</a>`;
+}
+function vTag(t) { return t && videoNhung(t.video) ? '<span class="vplay" aria-label="Có video">▶</span>' : ''; }
 function tbSapo(t, n) { const x = String(t.noiDung || '').replace(/\s+/g, ' ').trim(); return x.length > n ? x.slice(0, n).replace(/\s\S*$/, '') + '…' : x; }
 function tbIcon(t) { return ic(t.loai === 'Họp thôn' || t.loai === 'Lịch công tác' ? 'calendar' : t.loai === 'Khẩn' ? 'alert' : 'megaphone', 30); }
 function baoLead(t) {
   const a = tbAnh(t);
-  return `<button class="blead" onclick="openTb(${A(t.ma)})"><div class="bph ${a ? '' : 'noimg'} ${t.loai === 'Khẩn' ? 'khan' : ''}" style="${a ? `background-image:url('${a.replace(/'/g, '%27')}')` : ''}">${a ? '' : tbIcon(t)}</div>
+  return `<button class="blead" onclick="openTb(${A(t.ma)})"><div class="bph ${a ? '' : 'noimg'} ${t.loai === 'Khẩn' ? 'khan' : ''}" style="${a ? `background-image:url('${a.replace(/'/g, '%27')}')` : ''}">${a ? vTag(t) : tbIcon(t)}</div>
     <div class="bd"><div class="h">${tbTag(t.loai)}<span>${esc(t.ngay)}</span></div><b>${esc(t.tieuDe)}</b><p>${esc(tbSapo(t, 170))}</p></div></button>`;
 }
 function baoRow(t) {
   const a = tbAnh(t);
   return `<button class="brow" onclick="openTb(${A(t.ma)})"><span class="bd"><small>${esc(t.loai || 'Tin chung')} · ${esc(t.ngay)}</small><b>${esc(t.tieuDe)}</b><span class="sp">${esc(tbSapo(t, 90))}</span></span>
-    <span class="bph ${a ? '' : 'noimg'} ${t.loai === 'Khẩn' ? 'khan' : ''}" style="${a ? `background-image:url('${a.replace(/'/g, '%27')}')` : ''}">${a ? '' : tbIcon(t)}</span></button>`;
+    <span class="bph ${a ? '' : 'noimg'} ${t.loai === 'Khẩn' ? 'khan' : ''}" style="${a ? `background-image:url('${a.replace(/'/g, '%27')}')` : ''}">${a ? vTag(t) : tbIcon(t)}</span></button>`;
 }
 /* 4.1.2: tin khu vực (Google Tin tức, trang xã) – mở bài gốc ở tab mới */
 function tinAnh(t) { return t.anh && /^https:\/\//.test(t.anh) ? t.anh : ''; }
@@ -334,7 +354,7 @@ function connLinks() {
 function openTb(ma) {
   const t = (TBL || []).find(x => x.ma === ma) || (D && D.tb.find(x => x.ma === ma)); if (!t) return;
   const a = tbAnh(t);
-  openSheet(t.loai || 'Thông báo', `<article class="bviet">${a ? `<img class="bimg" src="${esc(a)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<h2>${esc(t.tieuDe)}</h2><div class="muted">${esc(t.ngay)}${t.nguoiDang ? ' · ' + esc(t.nguoiDang) : ''}</div><div class="pre">${esc(t.noiDung)}</div></article>
+  openSheet(t.loai || 'Thông báo', `<article class="bviet">${videoNhung(t.video) ? videoHtml(t) : a ? `<img class="bimg" src="${esc(a)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<h2>${esc(t.tieuDe)}</h2><div class="muted">${esc(t.ngay)}${t.nguoiDang ? ' · ' + esc(t.nguoiDang) : ''}</div><div class="pre">${esc(t.noiDung)}</div></article>
     <div class="btns"><button class="btn gold" onclick="shareTb(${A(t.ma)})">${ic('share')} Chia sẻ lên Zalo, Facebook</button>${'speechSynthesis' in window ? `<button class="btn ghost" onclick="docTo(${A(t.ma)})">${ic('megaphone')} Đọc to</button>` : ''}</div>
     ${role() === 'cb' ? `<div class="btns"><button class="btn ghost" onclick="formTb(${A(t.ma)})">${ic('edit')} Sửa thông báo</button></div>` : ''}`);
 }

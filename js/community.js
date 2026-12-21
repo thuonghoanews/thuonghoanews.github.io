@@ -131,7 +131,7 @@ function giayMoiHtml(g) {
 function moGiayMoi(ma) {
   const g = GMS.find(x => x.ma === ma); if (!g) return;
   if (!g.traLoi) api('traLoiGiayMoi', { ma, traLoi: 'Đã xem' }, true).then(d => GMS = d).catch(() => { });
-  openSheet('Giấy mời', giayMoiHtml(g) + `${g.daQua ? '' : `<div class="f"><label for="gmGc">Ghi chú gửi Ban tổ chức (không bắt buộc)</label><input id="gmGc" value="${esc(g.ghiChu || '')}"></div>
+  openSheet('Giấy mời', giayMoiHtml(g) + gmTepHtml(g) + `${g.daQua ? '' : `<div class="f"><label for="gmGc">Ghi chú gửi Ban tổ chức (không bắt buộc)</label><input id="gmGc" value="${esc(g.ghiChu || '')}"></div>
     <div class="btns"><button class="btn" onclick="traLoiGM(${A(ma)},'Tham dự')">${ic('check')} Tôi sẽ tham dự</button><button class="btn ghost" onclick="traLoiGM(${A(ma)},'Không tham dự')">Không tham dự được</button></div>`}
     <div class="btns"><button class="btn ghost" onclick="luuLich(${A(ma)})">${ic('calendar')} Lưu vào lịch</button><button class="btn ghost" onclick="printHtml(giayMoiHtml(GMS.find(x=>x.ma===${A(ma)})))">${ic('print')} In</button></div>`);
 }
@@ -257,23 +257,83 @@ function vGmQL() {
   if (!CD) { loadCD(); return skel(3); }
   return `<div class="hero"><small>Giấy mời điện tử</small><b>Giấy mời</b><span>Danh sách người nhận do máy chủ xác định theo phạm vi của bạn. Không tạo chữ ký, con dấu.</span></div>
   <button class="btn" onclick="formGm()">${ic('plus')} Tạo giấy mời</button>
-  <div class="list" style="margin-top:10px">${CD.gm.length ? CD.gm.map(g => `<button class="item" onclick="moGmQL(${A(g.ma)})"><span class="t"><b>${esc(g.tieuDe)}</b><small>${esc(g.thoiGian)} · ${esc(g.doiTuong || 'chưa chọn người nhận')}</small>
+  <div class="list" style="margin-top:10px">${CD.gm.length ? CD.gm.map(g => `<button class="item" onclick="moGmQL(${A(g.ma)})"><span class="t"><b>${esc(g.tieuDe)}</b><small>${esc(g.thoiGian)} · ${esc(g.doiTuong || 'chưa chọn người nhận')}${gmDsTep(g).length ? ' · 📎 ' + gmDsTep(g).length + ' tệp' : ''}</small>
     ${g.trangThai === 'Đã gửi' ? `<small>${g.thongKe.hoNhan} hộ nhận · ${g.thongKe.daXem} đã xem · ${g.thongKe.thamDu} tham dự · ${g.thongKe.khongThamDu} vắng</small>` : ''}</span><span class="tag ${g.trangThai === 'Đã gửi' ? 'g' : g.trangThai === 'Đã hủy' ? 'r' : 'w'}">${esc(g.trangThai)}</span></button>`).join('') : emptyArt('Chưa có giấy mời.')}</div>`;
 }
+/* 4.1.3: Tạo giấy mời – chọn thành phần, người nhận bằng nút bấm; đính kèm tệp; "Gửi ngay" */
+const GM_TP = ['Toàn thể đảng viên Chi bộ', 'Ban Nhân dân thôn', 'Ban Công tác Mặt trận thôn', 'Trưởng các chi hội, đoàn thể', 'Đại diện các hộ gia đình', 'Toàn thể nhân dân trong thôn'];
+let GM_DK = [], GM_GUI = false;
+function gmDsTep(g) { if (!g || !g.dinhKem) return []; if (Array.isArray(g.dinhKem)) return g.dinhKem; try { const a = JSON.parse(g.dinhKem); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function gmTepIc(loai) { return /pdf/.test(loai) ? '📕' : /word|msword/.test(loai) ? '📘' : /sheet|excel/.test(loai) ? '📗' : /image/.test(loai) ? '🖼️' : '📎'; }
+function gmKb(kb) { return kb >= 1024 ? (kb / 1024).toFixed(1).replace('.', ',') + ' MB' : (kb || 0) + ' KB'; }
 function formGm(ma) {
   const g = ma ? CD.gm.find(x => x.ma === ma) : null;
+  GM_DK = gmDsTep(g).slice(); GM_GUI = false;
   openForm(g ? 'Sửa giấy mời' : 'Tạo giấy mời', [
     { k: 'donViMoi', label: 'Đơn vị mời', req: 1, def: 'Ban Nhân dân ' + (INFO.TenThon || 'thôn') }, { k: 'nguoiPhuTrach', label: 'Người phụ trách, liên hệ', list: (CD.ns || []).filter(n => n.hoTen && n.trangThai !== 'Đã thôi nhiệm vụ').map(n => n.hoTen + ' – ' + n.chucDanh) },
     { k: 'tieuDe', label: 'Tên cuộc họp, sự kiện', req: 1 }, { k: 'noiDung', label: 'Nội dung', type: 'textarea', rows: 3 },
-    { k: 'thoiGian', label: 'Thời gian (dd/mm/yyyy HH:mm)', req: 1 }, { k: 'diaDiem', label: 'Địa điểm' }, { k: 'thanhPhan', label: 'Thành phần' },
+    { k: 'thoiGian', label: 'Thời gian (dd/mm/yyyy HH:mm)', req: 1, ph: 'VD: 25/12/2026 19:30' }, { k: 'diaDiem', label: 'Địa điểm', list: ['Nhà văn hóa thôn ' + (INFO.TenThon || '')] },
+    { k: 'thanhPhan', label: 'Thành phần', hint: 'Bấm chọn bên dưới (chọn được nhiều), hoặc gõ thêm.' },
     { k: 'chuongTrinh', label: 'Chương trình', type: 'textarea', rows: 3 },
-    { k: 'doiTuong', label: 'Gửi đến', req: 1, hint: 'Toàn thôn | Xóm:Tên xóm | Hộ:HD-0001 | NK:NK-00001 — nhiều mục cách nhau dấu chấm phẩy', list: ['Toàn thôn'].concat((D && D.xoms || []).map(x => 'Xóm:' + x)) }
-  ], g ? Object.assign({}, g) : {}, async o => { CD = await api('saveGiayMoi', o); closeSheet(); toast('Đã lưu bản nháp. Mở giấy mời để gửi.'); render(); },
+    { k: 'doiTuong', label: 'Gửi đến', req: 1, hint: 'Bấm chọn bên dưới. Gửi riêng hộ, người: gõ thêm Hộ:HD-0001 hoặc NK:NK-00001, cách nhau dấu chấm phẩy.' }
+  ], g ? Object.assign({}, g) : { doiTuong: 'Toàn thôn' }, async o => {
+    o.dinhKem = JSON.stringify(GM_DK); o.guiNgay = GM_GUI;
+    if (GM_GUI && !ask('Gửi giấy mời "' + o.tieuDe + '" đến: ' + o.doiTuong + '?\nNgười nhận sẽ thấy ngay trên app.')) { GM_GUI = false; return; }
+    try { CD = await api('saveGiayMoi', o); } finally { GM_GUI = false; }
+    closeSheet(); toast(o.guiNgay ? 'Đã gửi giấy mời.' : 'Đã lưu bản nháp. Mở giấy mời để gửi.'); render(); },
   g && g.trangThai !== 'Đã gửi' ? async () => { if (!ask('Xóa giấy mời nháp?')) return; CD = await api('deleteGiayMoi', { ma }); closeSheet(); render(); } : null);
+  // Thời gian: chọn bằng lịch của điện thoại
+  { const tg = $('#f_thoiGian'); if (tg) { tg.closest('.f').insertAdjacentHTML('beforeend', `<div class="btns" style="margin-top:6px"><label class="btn ghost sm" style="cursor:pointer;position:relative">${ic('calendar')} Chọn ngày giờ<input type="datetime-local" style="position:absolute;inset:0;opacity:0;cursor:pointer" onchange="gmChonGio(this.value)"></label></div>`); } }
+  // Thành phần
+  { const tp = $('#f_thanhPhan'); if (tp) { const ds = GM_TP.concat((CD.tc || []).filter(t => t.ten).map(t => t.ten));
+      tp.closest('.f').insertAdjacentHTML('beforeend', `<div class="gmchips" id="gmTp">${ds.map(x => `<button type="button" class="chip" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`);
+      const dong = () => { const cur = tp.value.split(/\s*;\s*/).filter(Boolean); $all('#gmTp .chip').forEach(b => b.classList.toggle('on', cur.indexOf(b.dataset.v) >= 0)); };
+      $all('#gmTp .chip').forEach(b => b.onclick = () => { let cur = tp.value.split(/\s*;\s*/).filter(Boolean); const v = b.dataset.v; cur = cur.indexOf(v) >= 0 ? cur.filter(x => x !== v) : cur.concat(v); tp.value = cur.join('; '); dong(); });
+      tp.oninput = dong; dong(); } }
+  // Gửi đến
+  { const dt = $('#f_doiTuong'); if (dt) { const ds = [['Toàn thôn', 'Toàn thôn']].concat((D && D.xoms || []).map(x => ['Xóm:' + x, /^xóm/i.test(x) ? x : 'Xóm ' + x]), (CD.tc || []).map(t => ['Tổ chức:' + t.ma, t.ten]));
+      dt.closest('.f').insertAdjacentHTML('beforeend', `<div class="gmchips" id="gmDt">${ds.map(([v, l]) => `<button type="button" class="chip" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>`);
+      const dong = () => { const cur = dt.value.split(/\s*;\s*/).filter(Boolean); $all('#gmDt .chip').forEach(b => b.classList.toggle('on', cur.indexOf(b.dataset.v) >= 0)); };
+      $all('#gmDt .chip').forEach(b => b.onclick = () => { let cur = dt.value.split(/\s*;\s*/).filter(Boolean); const v = b.dataset.v;
+        if (cur.indexOf(v) >= 0) cur = cur.filter(x => x !== v); else cur = v === 'Toàn thôn' ? ['Toàn thôn'] : cur.filter(x => x !== 'Toàn thôn').concat(v);
+        dt.value = cur.join('; '); dong(); });
+      dt.oninput = dong; dong(); } }
+  // Tệp đính kèm
+  { const f = $('#f_chuongTrinh'); if (f) f.closest('.f').insertAdjacentHTML('afterend', `<div class="f"><label>Tệp đính kèm (không bắt buộc)</label><div id="gmTep"></div>
+      <div class="btns"><label class="btn ghost sm" style="cursor:pointer">${ic('plus')} Đính kèm tệp, ảnh<input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,image/*" hidden onchange="gmTaiTep(this.files);this.value=''"></label></div>
+      <div class="hint">PDF, Word, Excel hoặc ảnh; tối đa 5 tệp, mỗi tệp dưới 7 MB. Tệp lưu riêng tư, chỉ người nhận giấy mời mở được. Không đính kèm giấy tờ có thông tin cá nhân.</div></div>`); gmVeTep(); }
+  // Nút: Gửi ngay + Lưu nháp
+  { const sb = $('#sheetBody form button[type=submit]'); if (sb && !(g && g.trangThai === 'Đã gửi')) { sb.textContent = 'Lưu nháp'; sb.classList.add('ghost');
+      sb.insertAdjacentHTML('beforebegin', `<button class="btn" type="button" onclick="GM_GUI=true;$('#sheetBody form').requestSubmit()">${ic('send')} Gửi ngay</button>`); } }
 }
+function gmChonGio(v) { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/); if (m) $('#f_thoiGian').value = `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}`; }
+function gmVeTep() { const el = $('#gmTep'); if (!el) return;
+  el.innerHTML = GM_DK.map((x, i) => `<div class="gmtep"><span>${gmTepIc(x.loai)}</span><b>${esc(x.ten)}</b><small>${gmKb(x.kb)}</small><button type="button" class="chip" onclick="GM_DK.splice(${i},1);gmVeTep()" aria-label="Bỏ tệp">✕</button></div>`).join(''); }
+const docDataUrl = f => new Promise((ok, loi) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => loi(new Error('Không đọc được tệp.')); r.readAsDataURL(f); });
+async function gmTaiTep(files) {
+  for (const f of [...(files || [])]) {
+    if (GM_DK.length >= 5) { toast('Tối đa 5 tệp đính kèm.'); break; }
+    if (f.size > 7 * 1024 * 1024) { toast(f.name + ': tệp quá lớn (tối đa 7 MB).'); continue; }
+    try { toast('Đang tải ' + f.name + '…');
+      let data = /^image\//.test(f.type) && typeof nenAnh === 'function' ? await nenAnh(f) : await docDataUrl(f);
+      if (/^data:;base64,|^data:application\/octet-stream;/.test(data)) { const ext = (f.name.split('.').pop() || '').toLowerCase(), mt = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }[ext]; if (mt) data = data.replace(/^data:[^;]*;/, 'data:' + mt + ';'); }
+      const r = await api('taiTepGM', { data, ten: /^image\//.test(f.type) ? f.name.replace(/\.\w+$/, '') + '.jpg' : f.name }); GM_DK.push(r); gmVeTep(); toast('Đã đính kèm ' + r.ten + '.');
+    } catch (e) { toast(e.message || 'Không tải được tệp.'); }
+  }
+}
+async function moTepGM(ma, i, cb) {
+  try { toast('Đang mở tệp…'); const r = await api(cb ? 'xemTepGMCB' : 'xemTepGM', { ma, i }, true);
+    const bin = atob(r.data), u8 = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
+    const url = URL.createObjectURL(new Blob([u8], { type: r.loai })), a = document.createElement('a'); a.href = url;
+    if (/pdf|image/.test(r.loai)) a.target = '_blank'; else a.download = r.ten;
+    a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (e) { toast(e.message || 'Không mở được tệp.'); }
+}
+function gmTepHtml(g, cb) { const ds = gmDsTep(g); if (!ds.length) return '';
+  return `<div class="sec">Tệp đính kèm</div><div class="gmteps">${ds.map((x, i) => `<button class="gmtep" onclick="moTepGM(${A(g.ma)},${x.i != null ? x.i : i},${cb ? 1 : 0})"><span>${gmTepIc(x.loai)}</span><b>${esc(x.ten)}</b><small>${gmKb(x.kb)}</small></button>`).join('')}</div>`; }
 function moGmQL(ma) {
   const g = CD.gm.find(x => x.ma === ma); if (!g) return;
-  openSheet('Giấy mời ' + ma, giayMoiHtml(g) + `<div class="kv"><span>Gửi đến</span><b>${esc(g.doiTuong)}</b><span>Trạng thái</span><b>${esc(g.trangThai)}</b>
+  openSheet('Giấy mời ' + ma, giayMoiHtml(g) + gmTepHtml(g, 1) + `<div class="kv"><span>Gửi đến</span><b>${esc(g.doiTuong)}</b><span>Trạng thái</span><b>${esc(g.trangThai)}</b>
     ${g.trangThai === 'Đã gửi' ? `<span>Phản hồi</span><b>${g.thongKe.hoNhan} hộ nhận · ${g.thongKe.daXem} đã xem · ${g.thongKe.thamDu} tham dự · ${g.thongKe.khongThamDu} vắng</b>` : ''}</div>
     <p class="muted">"Đã xem" chỉ tính khi người dân thực sự mở giấy mời trong app. Người không dùng app không được tính.</p>
     <div class="btns">${g.trangThai === 'Nháp' ? `<button class="btn" onclick="guiGM(${A(ma)})">${ic('send')} Gửi giấy mời</button><button class="btn ghost" onclick="formGm(${A(ma)})">${ic('edit')} Sửa</button>` : ''}
