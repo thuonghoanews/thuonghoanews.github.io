@@ -430,3 +430,6 @@ button.mcard{color:inherit;font:inherit;text-align:left;cursor:pointer}
 .hthon .hv{font-size:13.5px;font-weight:700}
 .hthon .hxom{display:flex;flex-wrap:wrap;gap:4px}.hthon .hxom i{font-style:normal;font-size:12px;font-weight:700;background:rgba(255,255,255,.16);border:1px solid rgba(245,197,66,.45);border-radius:999px;padding:2px 8px}
 .hthon .hmore{margin-top:auto;padding-top:8px;font-size:12.5px;font-weight:800;color:#F5C542;display:flex;align-items:center;gap:2px}
+/* Ô đánh dấu, ô chọn tròn: không kéo dài 100% như ô nhập chữ (sửa lỗi hiển thị danh sách quyền, tổ chức) */
+input[type=checkbox],input[type=radio]{width:18px!important;height:18px;min-width:18px;padding:0!important;margin:0;flex:none;border-radius:4px;accent-color:var(--red);vertical-align:middle}
+.chip:has(input[type=checkbox]){display:inline-flex;align-items:center;gap:6px;width:auto;max-width:100%;white-space:normal;text-align:left}
