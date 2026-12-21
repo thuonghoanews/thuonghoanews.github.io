@@ -45,7 +45,7 @@ function render() {
   }[r];
   if (S.xemCD) V.cn = () => '';
   const fn = V[S.tab] || EXTRA[S.tab];
-  const xem = S.xemCD ? `<div class="alertb" style="background:linear-gradient(135deg,#0057D9,#071A3D)">${ic('eye', 24)}<span><b>Đang xem app như người dân</b><small>Tài khoản cán bộ vẫn đăng nhập</small></span><button class="btn sm" style="margin-left:auto;background:#fff;color:#0057D9" onclick="S.xemCD=false;S.tab='them';S.sub=null;render()">${ic('back', 16)} Về quản trị</button></div>` : '';
+  const xem = S.xemCD ? `<div class="alertb" style="background:linear-gradient(135deg,#0057D9,#071A3D);color:#fff">${ic('eye', 24)}<span><b>Đang xem app như người dân</b><small>Tài khoản cán bộ vẫn đăng nhập</small></span><button class="btn sm" style="margin-left:auto;background:#fff;color:#0057D9" onclick="S.xemCD=false;S.tab='them';S.sub=null;render()">${ic('back', 16)} Về quản trị</button></div>` : '';
   $('#view').innerHTML = (r === 'cb' && !D) ? skel(4) : xem + fn();
   if (S.tab === 'tb' && TBL && TBL.length) store.set('tbSeen', Math.max(...TBL.map(t => dkey(t.ngay))));
 }
