@@ -335,6 +335,59 @@ function baoTin(t, lead) {
     : `<a class="brow" href="${esc(t.link)}" target="_blank" rel="noopener"><span class="bd"><small>${meta}</small><b>${esc(t.tieuDe)}</b>${t.moTa ? `<span class="sp">${esc(t.moTa)}</span>` : ''}</span>${ph}</a>`;
 }
 /* Bản tin gộp: tin thôn đăng (≤ 30 ngày) lên đầu, sau đó tin khu vực đã xếp ưu tiên ở máy chủ */
+/* ---------- 4.1.4: Bản tin dạng lướt ngang ---------- */
+let LUOT_T = null;
+function banTinLuot(tb, tin, n) {
+  const moi = (tb || []).filter(t => t.ghim === 'Có' || daysAgo(t.ngay) <= 45).slice(0, 6).map(t => ({ k: 'tb', t }));
+  const ds = moi.concat((tin || []).map(t => ({ k: 'tin', t }))).slice(0, n || 10); if (!ds.length) return '';
+  const the = ({ k, t }) => {
+    const a = k === 'tb' ? tbAnh(t) : tinAnh(t), mau = k === 'tb' ? '' : (SRC_C[t.nguon] || '#1e3a8a');
+    const ph = `<span class="lph ${a ? '' : 'noimg'}" style="${a ? `background-image:url('${a.replace(/'/g, '%27')}')` : `background:linear-gradient(135deg,${mau || 'var(--red)'},#0a2a7a)`}">${a ? (k === 'tb' ? vTag(t) : '') : (k === 'tb' ? tbIcon(t) : `<span class="bsrc">${esc(t.nguon || 'Tin')}</span>`)}</span>`;
+    const meta = `<span class="lmeta">${k === 'tb' ? tbTag(t.loai) : `<span class="tag">${esc(t.nguon || 'Tin')}</span>`}<span>${esc(t.ngay || '')}</span></span>`;
+    return k === 'tb' ? `<button class="lc" onclick="openTb(${A(t.ma)})">${ph}<span class="lbd">${meta}<b>${esc(t.tieuDe)}</b></span></button>`
+      : `<a class="lc" href="${esc(t.link)}" target="_blank" rel="noopener">${ph}<span class="lbd">${meta}<b>${esc(t.tieuDe)}</b></span></a>`;
+  };
+  setTimeout(luotChay, 50);
+  return `<div class="luot" id="luot" aria-label="Bản tin, lướt ngang để xem thêm">${ds.map(the).join('')}</div><div class="lchm" id="lchm">${ds.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>`;
+}
+function luotChay() {
+  const el = document.getElementById('luot'); clearInterval(LUOT_T); if (!el) return;
+  const cham = () => { const w = el.firstElementChild ? el.firstElementChild.offsetWidth + 12 : 1, i = Math.round(el.scrollLeft / w); document.querySelectorAll('#lchm i').forEach((x, j) => x.classList.toggle('on', j === i)); return i; };
+  let nghi = 0; el.addEventListener('scroll', () => { cham(); }, { passive: true }); ['touchstart', 'pointerdown', 'wheel'].forEach(ev => el.addEventListener(ev, () => nghi = Date.now(), { passive: true }));
+  if (store.get('motion') === 'low' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  LUOT_T = setInterval(() => { if (!document.body.contains(el)) return clearInterval(LUOT_T); if (Date.now() - nghi < 8000 || document.hidden) return;
+    const w = el.firstElementChild.offsetWidth + 12, i = cham(), n = el.children.length; el.scrollTo({ left: (i + 1 < n ? i + 1 : 0) * w, behavior: 'smooth' }); }, 5000);
+}
+
+/* ---------- 4.1.4: Góc quê hương – các chuyên mục đời sống, đăng như bản tin (chọn Chuyên mục khi soạn) ---------- */
+const GOC = [
+  { cm: 'Ảnh quê', ten: 'Ảnh quê', mo: 'Khoảnh khắc đẹp của quê hương', ic: 'camera', mau: '#F5C542,#d97706' },
+  { cm: 'Câu chuyện làng', ten: 'Câu chuyện làng', mo: 'Chuyện đông, chuyện tây', ic: 'chat', mau: '#16a34a,#065f46' },
+  { cm: 'Người cao niên kể', ten: 'Người cao niên kể', mo: 'Chia sẻ cuộc sống của các vị cao niên', ic: 'users', mau: '#0EA5E9,#1e40af' },
+  { cm: 'Mẹo vặt', ten: 'Mẹo vặt', mo: 'Mẹo hay trong nhà, ngoài vườn', ic: 'zap', mau: '#db2777,#9d174d' },
+  { cm: 'Tấm gương', ten: () => 'Tấm gương ' + ((INFO.TenThon || '').replace(/^Thôn\s+/i, '') || 'quê hương'), mo: 'Người tốt, việc tốt', ic: 'person', mau: '#ef4444,#991b1b' },
+  { cm: 'Ẩm thực quê', ten: 'Ẩm thực quê', mo: 'Món ngon, đặc sản quê nhà', ic: 'store', mau: '#f97316,#9a3412' }
+];
+const GOC_CM = GOC.map(g => g.cm);
+const laGoc = t => GOC_CM.indexOf(t && t.chuyenMuc) >= 0;
+const gocTen = g => typeof g.ten === 'function' ? g.ten() : g.ten;
+function gocTiles() {
+  return `<div class="goc">${GOC.map(g => { const ds = (TBL || []).filter(t => t.chuyenMuc === g.cm), a = ds.map(tbAnh).find(Boolean);
+    return `<button class="gt" onclick="go('goc',{gocCm:${A(g.cm)}})" style="--gm:linear-gradient(140deg,${g.mau})">
+      <span class="gbg" style="${a ? `background-image:url('${a.replace(/'/g, '%27')}')` : ''}"></span><span class="gic">${ic(g.ic, 20)}</span>
+      <span class="gtx"><b>${esc(gocTen(g))}</b><small>${ds.length ? ds.length + ' bài' : esc(g.mo)}</small></span></button>`; }).join('')}</div>`;
+}
+function vGocQue() {
+  const g = GOC.find(x => x.cm === S.gocCm) || GOC[0], ds = (TBL || []).filter(t => t.chuyenMuc === g.cm);
+  if (!TBL) apiPublic('thongBao').then(d => { TBL = d; render(); }).catch(() => { });
+  const tab = `<div class="gtabs">${GOC.map(x => `<button class="chip ${x.cm === g.cm ? 'on' : ''}" onclick="S.gocCm=${A(x.cm)};render()">${esc(gocTen(x))}</button>`).join('')}</div>`;
+  const rong = `<div class="card" style="text-align:center"><p class="muted">Chưa có bài trong mục này. Ban thôn sẽ cập nhật sớm.</p>${role() === 'cb' ? '<p class="muted" style="font-size:12.5px">Cán bộ: soạn thông báo, ở ô Chuyên mục chọn “' + esc(g.cm) + '”.</p>' : ''}</div>`;
+  const noiDung = !TBL ? skel(2) : !ds.length ? rong : g.cm === 'Ảnh quê'
+    ? `<div class="gal">${ds.map(t => { const a = tbAnh(t); return `<button class="gi" onclick="openTb(${A(t.ma)})" style="${a ? `background-image:url('${a.replace(/'/g, '%27')}')` : ''}">${a ? vTag(t) : tbIcon(t)}<span>${esc(t.tieuDe)}</span></button>`; }).join('')}</div>`
+    : banTin(ds);
+  return `<div class="hero gochero" style="background:linear-gradient(140deg,${g.mau})"><small>Góc quê hương</small><b>${esc(gocTen(g))}</b><span>${esc(g.mo)}</span></div>${tab}${noiDung}`;
+}
+
 function banTinGop(tb, tin, n) {
   const moi = (tb || []).filter(t => t.ghim === 'Có' || daysAgo(t.ngay) <= 30).slice(0, 3).map(t => ({ k: 'tb', t }));
   const ds = moi.concat((tin || []).map(t => ({ k: 'tin', t }))).slice(0, n || 6);

@@ -32,7 +32,14 @@ function vThem() {
     ['Quản trị hệ thống', [['tk', 'Tài khoản, phân quyền', 'Vai trò, quyền, xóm, thời hạn', 'users', 'tk.quanly'], ['kt', 'Kiểm tra hệ thống', 'Kết nối, bảo mật, sao lưu', 'shield', null],
       ['nky', 'Nhật ký hệ thống', 'Truy cập, thao tác', 'clock', 'nky.xem'], ['ti', 'Tiện ích trang chủ', 'Bật, tắt, nổi bật', 'star', 'cfg.sua'], ['cd', 'Cấu hình', 'Địa phương, liên kết, tọa độ', 'cog', 'cfg.sua'], ['qr', 'QR truy cập, cài đặt', 'In poster, hướng dẫn', 'qr', null]]]
   ];
-  return nhom.map(([t, items]) => { const it = items.filter(x => !x[4] || can(x[4])); return it.length ? `<h2>${esc(t)}</h2><div class="menu">${it.map(([k, l, s, i]) => `<button onclick="S.sub=${A(k)};render()">${ic(i, 24)}<b>${l}</b><small>${esc(s)}</small></button>`).join('')}</div>` : ''; }).join('') +
+  // 4.1.4: đưa các mục cần duyệt, tài khoản, xem như người dân lên đầu cho dễ tìm
+  const dem = { xm: (() => { const x = vcxDs(); return x.filter(y => /đăng ký|xác minh|PIN/.test(y[0])).reduce((a, y) => a + y[1], 0); })(), bd: ((vcxDs().find(y => /^Khai báo/.test(y[0])) || [])[1]) || 0, duyet: ((vcxDs().find(y => /duyệt/.test(y[0])) || [])[1]) || 0 };
+  for (let i = 0; i < nhom.length; i++) nhom[i] = [nhom[i][0], nhom[i][1].slice()];
+  const lay = k => { for (const g of nhom) { const i = g[1].findIndex(x => x[0] === k); if (i >= 0) return g[1].splice(i, 1)[0]; } return null; };
+  const dau = [['Cần duyệt, xử lý', ['xm', 'bd', 'duyet']], ['Tài khoản', ['tk', 'kh', 'mfa']], ['Xem như người dân', ['_xemcd']]]
+    .map(([t, ks]) => [t, ks.map(lay).filter(Boolean)]).filter(g => g[1].length);
+  nhom.unshift(...dau); for (let i = nhom.length - 1; i >= 0; i--) if (!nhom[i][1].length) nhom.splice(i, 1);
+  return nhom.map(([t, items]) => { const it = items.filter(x => !x[4] || can(x[4])); return it.length ? `<h2>${esc(t)}</h2><div class="menu">${it.map(([k, l, s, i]) => `<button onclick="S.sub=${A(k)};render()">${ic(i, 24)}<b>${l}</b><small>${esc(s)}</small>${dem[k] ? `<span class="mbadge">${dem[k]}</span>` : ''}</button>`).join('')}</div>` : ''; }).join('') +
   `<div class="card" style="margin-top:14px"><h3>Tài khoản của tôi</h3><div class="kv"><span>Họ tên</span><b>${esc(D.me.hoTen)}</b><span>Đăng nhập</span><b>${esc(D.me.user)}</b><span>Vai trò</span><b>${esc(D.me.vaiTro)}</b>${D.me.xom ? `<span>Phạm vi</span><b>${esc(D.me.xom)}</b>` : ''}<span>Xác thực 2 lớp</span><b>${D.me.mfa ? 'Đã bật' : 'Chưa bật'}</b></div>${thCtl()}${fsCtl()}
     <div class="btns"><button class="btn ghost" onclick="S.sub='mfa';render()">${ic('shield')} Xác thực 2 lớp</button><button class="btn ghost" onclick="formDoiMk()">${ic('key')} Đổi mật khẩu</button><button class="btn danger" onclick="logout()">${ic('logout')} Đăng xuất</button></div>
     <p class="muted">Phiên tự khóa sau ${esc((D.cfg && D.cfg.KhoaPhienCanBo) || 15)} phút không thao tác. Trên máy tính dùng chung, luôn đăng xuất khi rời máy.</p></div>${installCard()}`;
@@ -114,6 +121,7 @@ async function luuBd(ma) {
 /* ---------------- Xác minh công dân (quy trình A và B) ---------------- */
 function vXacMinhCD() {
   const tab = S.xmTab || 'yc', yc = D.yc || [], tv = D.tv || [];
+  if (tab === 'tv') { const mx = Math.max(0, ...tv.map(t => tgKey(t.ngayDangKy))); if (mx > (store.get('tvSeen') || 0)) { store.set('tvSeen', mx); setTimeout(brand, 0); } }
   return `<div class="hero"><small>Tài khoản người dân</small><b>Tài khoản, quên PIN, xác minh</b><span>Không liên kết chỉ dựa vào họ tên, năm sinh. Cán bộ đối chiếu trực tiếp rồi mới liên kết.</span></div>
   <div class="seg"><button class="${tab === 'yc' ? 'on' : ''}" onclick="S.xmTab='yc';render()">Đề nghị (${yc.filter(y => ['Chờ xác minh', 'Cần bổ sung'].includes(y.trangThai)).length})</button><button class="${tab === 'tv' ? 'on' : ''}" onclick="S.xmTab='tv';render()">Tài khoản (${tv.length})${tv.some(t => t.dlYeuCau) ? ' · ' + tv.filter(t => t.dlYeuCau).length + ' xin đặt lại' : ''}</button></div>
   ${tab === 'yc' ? `<div class="list">${yc.length ? yc.map(y => `<button class="item" onclick="openYc(${A(y.ma)})"><span class="t"><b>${esc(y.hoTen)}</b><small>${esc(y.ngayGui)} · ${esc(y.xom || '')} · ${esc(y.maTV)}</small></span><span class="tag ${y.trangThai === 'Đã xác minh' ? 'g' : y.trangThai === 'Không chấp nhận' ? 'r' : 'w'}">${esc(y.trangThai)}</span></button>`).join('') : emptyArt('Chưa có đề nghị.')}</div>`

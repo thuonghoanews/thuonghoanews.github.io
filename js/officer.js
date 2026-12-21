@@ -131,6 +131,7 @@ function formTb(ma, daTai){
     {k:'ghim',label:'Ghim lên đầu',type:'select',opts:[['','Không'],['Có','Có']]}
   ], t ? Object.assign({}, t) : {trangThai:'Đã xuất bản'},
   async o => { if (o.doiTuong === '__tay') { toast('Nhập mã hộ (HD-…) hoặc nhân khẩu (NK-…) vào ô bên dưới "Gửi đến".'); const x = $('#f_dtTay'); if (x) x.focus(); return; } if (o.doiTuong === '') o.doiTuong = 'Toàn thôn';
+    const cbDay = $('#f_dayTb'); if (cbDay) o.dayTb = cbDay.checked;
     setD(await api('saveTb', o)); TBL = null; CD = null; closeSheet(); const x = D.tb.find(y=>y.tieuDe===o.tieuDe); toast(x && x.trangThai==='Chờ duyệt' ? 'Đã gửi chờ duyệt.' : 'Đã lưu thông báo.'); },
   t ? async () => { if (!ask('Xóa thông báo này?')) return; setD(await api('deleteTb',{ma:t.ma})); TBL = null; closeSheet(); toast('Đã xóa.'); } : null, 'Lưu');
   // 4.0.1: nút đăng rõ ràng – không phải tự chọn trạng thái
@@ -141,6 +142,10 @@ function formTb(ma, daTai){
       sel.onchange = () => { tay.style.display = sel.selectedIndex === sel.options.length - 1 ? '' : 'none'; if (tay.style.display === '') tay.focus(); };
       tay.oninput = () => { oTay.value = tay.value.trim() || '__tay'; }; } }
   { const fa = $('#f_anh'); if (fa) fa.closest('.f').insertAdjacentHTML('beforeend', `<div class="btns"><label class="btn ghost sm" style="cursor:pointer">${ic('image')} Chọn ảnh từ máy<input type="file" accept="image/*" hidden onchange="taiAnhTb(this.files[0])"></label><button type="button" class="btn ghost sm" onclick="$('#f_anh').value='';$('#tbAnhXem').innerHTML=''">Bỏ ảnh</button></div><div id="tbAnhXem">${t && tbAnh(t) ? `<img src="${esc(tbAnh(t))}" alt="" style="max-width:100%;border-radius:12px;margin-top:6px">` : ''}</div>`); }
+  // 4.1.4: báo đến điện thoại người dân đã bật nhận thông báo (chỉ tin công khai toàn thôn, lần xuất bản đầu)
+  if (!(t && t.trangThai === 'Đã xuất bản')) { const nut = [...document.querySelectorAll('#sheetBody form button[type=submit]')].pop(), sb = nut && (nut.closest('.btns') || nut);
+    if (sb) { sb.insertAdjacentHTML('beforebegin', `<label class="mem" style="margin:4px 0 12px;align-items:flex-start"><input type="checkbox" id="f_dayTb" checked><span><b>Báo đến điện thoại người dân</b><br><small class="muted" id="soMayNhan">Chỉ áp dụng tin gửi toàn thôn khi xuất bản. Đừng bật cho tin nhỏ để bà con không bị làm phiền.</small></span></label>`);
+      api('soMayNhan', {}, true).then(r => { const e = $('#soMayNhan'); if (e && r) e.textContent = (r.n ? r.n + ' điện thoại đang bật nhận thông báo. ' : 'Chưa có điện thoại nào bật nhận thông báo. ') + 'Chỉ báo tin gửi toàn thôn khi xuất bản.'; }).catch(() => { }); } }
   { const fv = $('#f_video'); if (fv) { fv.closest('.f').insertAdjacentHTML('beforeend', '<div id="tbVidXem"></div>');
       const xem = () => { const v = String(fv.value || '').trim(), x = videoNhung(v); $('#tbVidXem').innerHTML = !v ? '' : x ? `<small class="muted">✓ Nhận dạng video ${esc(x.nguon)}${x.src ? ' – sẽ phát ngay trong bài' : ' – hiện nút mở video'}</small>` : '<small style="color:var(--red)">Chưa nhận dạng được link. Dùng link YouTube, Facebook, TikTok hoặc Google Drive.</small>'; };
       fv.oninput = xem; xem(); } }
@@ -265,6 +270,46 @@ function formChi(ma){
 }
 
 
+/* ---------- 4.1.4: Việc cần xử lý của cán bộ (chuông, Tổng quan, mục Thêm) ---------- */
+const tgKey = s => { const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\D+(\d{1,2}):(\d{2}))?/); return m ? ((+m[3] * 100 + +m[2]) * 100 + +m[1]) * 10000 + (+m[4] || 0) * 100 + (+m[5] || 0) : 0; };
+function vcxDs() {
+  if (!D) return [];
+  const tv = (D.tv || []).filter(t => t.trangThai !== 'Khóa'), seen = store.get('tvSeen') || 0;
+  const tvChua = tv.filter(t => !t.maNK), tvMoi = tvChua.filter(t => tgKey(t.ngayDangKy) > seen);
+  const yc = (D.yc || []).filter(y => ['Chờ xác minh', 'Cần bổ sung'].includes(y.trangThai)).length, dl = tv.filter(t => t.dlYeuCau).length;
+  const bd = (D.bd || []).filter(b => b.trangThai === 'Chờ xác minh' || b.trangThai === 'Cần bổ sung thông tin').length;
+  const duyet = (D.tb || []).filter(t => t.trangThai === 'Chờ duyệt').length;
+  return [
+    can('cd.xacminh') && ['Người dân mới đăng ký', tvMoi.length, `S.tab='them';S.sub='xm';S.xmTab='tv';closeSheet();render()`, `${tvChua.length} tài khoản chưa xác minh`, 'person'],
+    can('cd.xacminh') && ['Đề nghị xác minh công dân', yc, `S.tab='them';S.sub='xm';S.xmTab='yc';closeSheet();render()`, 'Đối chiếu, liên kết hồ sơ', 'shield'],
+    can('cd.xacminh') && ['Xin đặt lại mã PIN', dl, `S.tab='them';S.sub='xm';S.xmTab='tv';closeSheet();render()`, 'Người dân quên PIN', 'key'],
+    can('pa.xem') && ['Phản ánh mới', D.paMoi || 0, `closeSheet();go('pa',{paLoc:'Mới gửi'})`, 'Lắng nghe', 'chat'],
+    can('dl.xacminh') && ['Khai báo, cập nhật chờ xử lý', bd, `S.tab='them';S.sub='bd';closeSheet();render()`, 'Biến động hộ, nhân khẩu', 'family'],
+    can('nd.duyet') && ['Nội dung chờ duyệt', duyet, `S.tab='them';S.sub='duyet';closeSheet();render()`, 'Bản tin cán bộ gửi duyệt', 'check']
+  ].filter(Boolean);
+}
+const vcxTong = () => vcxDs().reduce((s, x) => s + x[1], 0);
+function vcxHtml(chiCo) {
+  const ds = vcxDs().filter(x => !chiCo || x[1]);
+  return ds.length ? `<div class="list vcx">${ds.map(([l, n, on, sub, i]) => `<button class="item" onclick="${on}"><span class="av">${ic(i, 20)}</span><span class="t"><b>${esc(l)}</b><small>${esc(sub)}</small></span><span class="n ${n ? '' : 'z'}">${n}</span></button>`).join('')}</div>` : '';
+}
+function moViecCanXuLy() {
+  const h = vcxHtml(false);
+  openSheet('Việc cần xử lý', (vcxTong() ? '' : `<p class="muted" style="margin:0 0 10px">Không có việc mới. Mọi thứ đã được xử lý.</p>`) + (h || '<p class="muted">Tài khoản của bạn không có việc cần duyệt.</p>'));
+}
+function vcxCard() { if (!vcxTong()) return ''; return `<div class="card"><h3>${ic('alert')} Việc cần xử lý</h3>${vcxHtml(true)}</div>`; }
+/* 4.1.3: thẻ lượt truy cập app trên Tổng quan (tải riêng, không làm chậm trang) */
+let LTC = null, LTC_T = 0;
+function luotHtml(l) { if (!l) return '';
+  const mx = Math.max(1, ...l.theoNgay.map(x => x.luot));
+  return `<div class="card"><h3>${ic('chart')} Lượt truy cập app</h3><div class="stats">${st('Hôm nay', l.homNay, '', '')}${st('7 ngày', l.d7, '', '')}${st('30 ngày', l.d30, '', '')}</div>
+    <div class="ltc">${l.theoNgay.map((x, i) => `<span title="${esc(x.ngay)}: ${x.luot} lượt"><i style="height:${Math.round(x.luot / mx * 100)}%"></i>${i % 5 === 4 || i === 29 ? `<small>${esc(x.ngay)}</small>` : ''}</span>`).join('')}</div>
+    <p class="muted" style="font-size:12px">Mỗi điện thoại mở app (cài hoặc mở bằng link) tính 1 lượt mỗi ngày. Chỉ đếm số, không ghi thông tin người dùng. Tổng từ ngày bắt đầu đếm: ${l.tong} lượt.</p></div>`; }
+function luotCard() {
+  if (D.me && D.me.xom || !can('bc.xem')) return '';
+  if (!LTC || Date.now() - LTC_T > 120000) { LTC_T = Date.now(); api('luotTruyCap', {}, true).then(l => { LTC = l || { theoNgay: [] , homNay: 0, d7: 0, d30: 0, tong: 0 }; if (l) render(); }).catch(() => { }); }
+  return LTC && LTC.theoNgay && LTC.theoNgay.length ? luotHtml(LTC) : '';
+}
 /* ---------- Tổng quan (dashboard) ---------- */
 function vTongQuan() {
   const hos = D.ho.filter(h => h.active), c = counts(hos), f = fund(S.nam);
@@ -278,6 +323,7 @@ function vTongQuan() {
     ${st('Hộ dân', c.ho, 'r', "go('hodan',{hoLoc:'all'})")}${st('Nhân khẩu', c.nk, 'r', "go('nk',{nkLoc:'all'})")}
     ${st('Phản ánh mới', paN('Mới gửi'), paN('Mới gửi') ? 'r' : '', "go('pa',{paLoc:'Mới gửi'})")}${st('Biến động chờ', bdCho, bdCho ? 'r' : '', "go('them',{sub:'bd'})")}
   </div>
+  ${vcxCard()}${luotCard()}
   <div class="card"><h3>Lắng nghe: phản ánh</h3><div class="stats">
     ${['Mới gửi', 'Đã tiếp nhận', 'Cần bổ sung thông tin', 'Đã tổng hợp', 'Đã chuyển cơ quan có thẩm quyền'].map(k => st(k.replace(' có thẩm quyền', ''), paN(k), '', `go('pa',{paLoc:${A(k)}})`)).join('')}
   </div></div>

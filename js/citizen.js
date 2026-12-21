@@ -36,10 +36,12 @@ function vHome() {
     </button>
   </div>
   ${khan ? `<button class="alertb" onclick="openTb(${A(khan.ma)})">${ic('alert', 28)}<span><b>${esc(khan.tieuDe)}</b><small>${esc(khan.ngay)} · chạm để xem</small></span></button>` : ''}
+  <div id="ntbGoiY"></div>${(setTimeout(goiYNtb, 400), '')}
   <div class="secx"><h2>Tiện ích</h2><button onclick="go('ti')">Tất cả ${ic('chev', 16)}</button></div>
   <div class="ugrid">${tiNoiBat().map(t => tiCell(t)).join('')}<button class="u" onclick="go('ti')"><i style="background:linear-gradient(140deg,#94a3b8,#334155)">${ic('grid', 24)}</i>Tất cả tiện ích</button></div>
   <div class="secx"><h2>Bản tin Thượng Hòa</h2><button onclick="go('tb',{tbSeg:'tb'})">Xem tất cả ${ic('chev', 16)}</button></div>
-  ${!TBL ? skel(2) : banTinGop(TBL.filter(t => t !== khan), TTL, 7) || emptyArt('Chưa có bản tin, tin khu vực.')}
+  ${!TBL ? skel(2) : banTinLuot(TBL.filter(t => t !== khan && !laGoc(t)), TTL, 10) || emptyArt('Chưa có bản tin, tin khu vực.')}
+  <div class="secx"><h2>Góc quê hương</h2></div>${gocTiles()}
   <div class="secx"><h2>Kết nối</h2></div>${connLinks() || '<p class="muted">Thôn chưa cập nhật liên kết Zalo, Facebook.</p>'}`}`;
 }
 /* ---------- Tất cả tiện ích (ghim yêu thích) ---------- */
@@ -262,7 +264,7 @@ function vLogin() {
     <p class="muted"><a href="#" onclick="event.preventDefault();S.loginMode=(!S.loginMode||S.loginMode==='mot')?'ns':'mot';S.askPin=S.askKh=S.askNs=false;render()" style="color:var(--red)">${!S.loginMode || S.loginMode === 'mot' ? 'Lần đầu sử dụng: kích hoạt bằng mã cán bộ thôn cấp' : 'Đã có PIN: đăng nhập bằng một ô (họ tên / SĐT / CCCD)'}</a></p>
     <p class="muted">Quên mã PIN, chưa có mã kích hoạt: liên hệ cán bộ thôn${INFO.SdtLienHe ? ' – ' + esc(INFO.SdtLienHe) : ''}.</p>` : ''}
   ${m === 'tv' ? `<div class="btns"><button class="btn ghost" onclick="S.dangKy=!S.dangKy;S.datLai=false;render()">${S.dangKy ? 'Tôi đã có tài khoản' : 'Đăng ký Thành viên 360'}</button>${S.dangKy ? '' : `<button class="btn ghost" onclick="S.datLai=!S.datLai;render()">${S.datLai ? 'Đăng nhập bằng PIN' : 'Quên PIN? Dùng mã đặt lại'}</button>`}</div>` : ''}
-  ${fsCtl()}</div>${installCard()}`;
+  ${fsCtl()}</div>${ntbCard()}${installCard()}`;
 }
 /** 4.1: Người dân: số điện thoại + PIN (tự đăng ký); Cán bộ: tài khoản do quản trị cấp. Không đăng nhập bằng họ tên, năm sinh, địa chỉ, CCCD. */
 function vLogin41() {
@@ -289,7 +291,7 @@ function vLogin41() {
   return `<div class="hero" style="display:flex;gap:14px;align-items:center"><img src="${LOGO_URL}" alt="" style="width:76px;height:76px;border-radius:20px;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.35)"><div><small>NỀN TẢNG CÔNG DÂN SỐ</small><b>Đăng nhập Thượng Hòa News+</b><span>Xem tin tức, thông báo không cần đăng nhập. Tài khoản giúp nhận giấy mời, ưu đãi, nhắn tin Ban thôn.</span></div></div>
   ${demo ? `<div class="card demo2"><b>Bản demo – dữ liệu giả lập</b><div class="btns"><button class="btn" onclick="demoVao('dan')">Trải nghiệm người dân</button><button class="btn ghost" onclick="demoVao('cb')">Trải nghiệm cán bộ</button><button class="btn ghost" onclick="demoVao('bt')">Trải nghiệm Bí thư</button></div><small>"Trải nghiệm cán bộ" = Super Admin; "Trải nghiệm Bí thư" = Quản trị nghiệp vụ thôn (tên giả lập). Người dân: SĐT <b>${esc(demo.thanhVien.sdt)}</b>, PIN <b>${esc(demo.thanhVien.pin)}</b>, hoặc tự đăng ký.</small></div>` : ''}
   <div class="card"><div class="seg">${seg}</div><form onsubmit="event.preventDefault();doLogin41()">${f}<button class="btn" type="submit">${nut}</button></form>${duoi ? `<div class="btns">${duoi}</div>` : ''}
-  ${fsCtl()}</div>${installCard()}`;
+  ${fsCtl()}</div>${ntbCard()}${installCard()}`;
 }
 async function doLogin41() {
   try {

@@ -10,16 +10,16 @@ const TABS = {
 TABS.tv = TABS.guest;
 const tabsOf = r => TABS[r].filter(t => !t[4] || !D || can(t[4]));
 /* Trang con không nằm trên thanh điều hướng */
-const EXTRA = { ti: vTienIch, hn: vHomNay, tc: vToChucCN, gm: vGiayMoiCN };
+const EXTRA = { ti: vTienIch, hn: vHomNay, tc: vToChucCN, gm: vGiayMoiCN, goc: vGocQue };
 function soTbMoi() { const seen = store.get('tbSeen') || 0; return (TBL || []).filter(t => dkey(t.ngay) > seen).length; }
 function brand() {
   document.title = INFO.TenApp || 'Thượng Hòa News+';
   $('#appName').textContent = (INFO.TenApp || CFG.APP_NAME || 'Thượng Hòa News+').toUpperCase();
   $('#appSub').textContent = [INFO.TenThon || 'Thôn Thượng Hòa', INFO.TenXa || 'Xã Vạn Tường'].join(' – ').replace(' (bản demo)', '');
   const r = role(), nm = SES ? (SES.role === 'cb' ? SES.hoTen : (SES.hoTen || SES.maHo)) : '';
-  const n = r === 'cb' ? (D && D.paMoi) || 0 : soTbMoi();
+  const n = r === 'cb' ? (typeof vcxTong === 'function' ? vcxTong() : (D && D.paMoi) || 0) : soTbMoi();
   $('#hdBtns').innerHTML = `<button class="hib" onclick="toggleUi()" aria-label="Đổi giao diện sáng, tối">${ic(document.documentElement.dataset.ui === 'dark' ? 'sun' : 'moon', 20)}</button>
-    <button class="hib" onclick="${r === 'cb' ? "go('pa')" : "go('tb',{tbSeg:'tb'})"}" aria-label="Thông báo${n ? ', ' + n + ' mới' : ''}">${ic('bell', 20)}${n ? `<span class="dotb">${n > 9 ? '9+' : n}</span>` : ''}</button>
+    <button class="hib" onclick="${r === 'cb' ? "moViecCanXuLy()" : "go('tb',{tbSeg:'tb'})"}" aria-label="Thông báo${n ? ', ' + n + ' mới' : ''}">${ic('bell', 20)}${n ? `<span class="dotb">${n > 9 ? '9+' : n}</span>` : ''}</button>
     <button class="hib" onclick="go(${r === 'cb' ? "'them'" : "'cn'"})" aria-label="${SES ? 'Tài khoản ' + esc(nm) : 'Đăng nhập'}" style="${SES ? 'background:var(--gold);color:#3b2600;font-weight:800' : ''}">${SES ? esc(initials(nm)) : ic('user', 20)}</button>`;
   $('#demoNote').innerHTML = window.DEMO ? '<div class="demo">Bản demo, toàn bộ là dữ liệu giả lập. Tải lại trang là mất thay đổi.</div>' : '';
   document.body.classList.toggle('cb', r === 'cb');
@@ -87,3 +87,48 @@ if (khm && !SES) { S.loginAs = 'dan'; S.loginMode = 'ns'; S.askKh = true; S.khQR
 const hm = location.hash.match(/^#tb-(.+)$/);
 if (hm) apiPublic('thongBao').then(d => { TBL = d; if (role() !== 'cb') { S.tab = 'tb'; render(); } openTb(decodeURIComponent(hm[1])); }).catch(() => { });
 else if (!window.DEMO_NO_ONB) setTimeout(() => onboarding(false), store.get('motion') === 'low' ? 50 : 1900);
+
+/* ---------- 4.1.4: Nhận thông báo từ thôn (thông báo đẩy) – người dùng tự bật, tự tắt ---------- */
+const NTB = {
+  hoTro() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:' && !!CFG.API_URL; },
+  laIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent); },
+  daCai() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; },
+  async sub() { try { const r = await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); } catch (e) { return null; } },
+  async trangThai() { if (!this.hoTro()) return this.laIOS() && !this.daCai() ? 'cancai' : 'khong'; if (Notification.permission === 'denied') return 'chan'; return (await this.sub()) ? 'bat' : 'tat'; }
+};
+function b64uToU8(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); const b = atob(s + '==='.slice((s.length + 3) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+async function batNhanTb() {
+  try {
+    if (!NTB.hoTro()) { toast(NTB.laIOS() ? 'Trên iPhone: cài app về màn hình chính (Safari → Chia sẻ → Thêm vào MH chính), mở app rồi bật lại.' : 'Trình duyệt này chưa hỗ trợ nhận thông báo. Hãy dùng Chrome hoặc cài app.', 6000); return; }
+    const q = await Notification.requestPermission(); if (q !== 'granted') { toast('Bạn chưa cho phép thông báo. Có thể bật lại trong Cài đặt của điện thoại.', 5000); veNtb(); return; }
+    const k = await api('khoaDay', {}, true), reg = await navigator.serviceWorker.ready;
+    let s = await reg.pushManager.getSubscription();
+    if (s && s.options && s.options.applicationServerKey) { const cu = new Uint8Array(s.options.applicationServerKey), mo = b64uToU8(k.pub); if (cu.length !== mo.length || cu.some((v, i) => v !== mo[i])) { await s.unsubscribe(); s = null; } }
+    if (!s) s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToU8(k.pub) });
+    await api('dangKyNhan', { endpoint: s.endpoint, origin: location.origin }, true);
+    store.set('ntbBat', 1); toast('Đã bật nhận thông báo từ thôn.'); veNtb();
+  } catch (e) { toast(e.message || 'Chưa bật được thông báo. Thử lại sau.', 5000); veNtb(); }
+}
+async function tatNhanTb() {
+  try { const s = await NTB.sub(); if (s) { await api('huyNhan', { endpoint: s.endpoint }, true).catch(() => { }); await s.unsubscribe(); } store.set('ntbBat', null); toast('Đã tắt nhận thông báo.'); } catch (e) { toast('Chưa tắt được. Thử lại sau.'); }
+  veNtb();
+}
+async function veNtb() {
+  const el = document.getElementById('ntbCard'); if (!el) return; const tt = await NTB.trangThai();
+  const msg = { bat: 'Đang bật. Điện thoại sẽ báo khi thôn đăng bản tin mới.', tat: 'Đang tắt. Bật để nhận tin mới, tin khẩn ngay trên điện thoại, kể cả khi không mở app.',
+    chan: 'Điện thoại đang chặn thông báo của app. Vào Cài đặt điện thoại → Thông báo → cho phép, rồi bật lại.',
+    cancai: 'Trên iPhone, cần cài app về màn hình chính (Safari → nút Chia sẻ → Thêm vào MH chính), mở app rồi bật tại đây.',
+    khong: 'Trình duyệt này chưa hỗ trợ. Hãy mở bằng Chrome (Android) hoặc cài app về màn hình chính.' }[tt];
+  el.innerHTML = `<div class="ntbrow"><span>${ic('bell', 22)}</span><div><b>Nhận thông báo từ thôn</b><small>${msg}</small></div>
+    ${tt === 'bat' || tt === 'tat' ? `<button class="sw ${tt === 'bat' ? 'on' : ''}" role="switch" aria-checked="${tt === 'bat'}" aria-label="Bật tắt nhận thông báo" onclick="${tt === 'bat' ? 'tatNhanTb()' : 'batNhanTb()'}"><i></i></button>` : ''}</div>`;
+}
+function ntbCard() { setTimeout(veNtb, 0); return `<div class="card ntb" id="ntbCard"><div class="ntbrow"><span>${ic('bell', 22)}</span><div><b>Nhận thông báo từ thôn</b><small>Đang kiểm tra…</small></div></div></div>`; }
+/* Gợi ý bật thông báo một lần trên trang chủ (người dân), bấm ✕ là ẩn hẳn */
+async function goiYNtb() {
+  const el = document.getElementById('ntbGoiY'); if (!el || store.get('ntbAn') || role() === 'cb') return;
+  const tt = await NTB.trangThai(); if (tt !== 'tat') return;
+  el.innerHTML = `<div class="ntbgy">${ic('bell', 20)}<span><b>Bật thông báo từ thôn?</b><small>Nhận tin mới, tin khẩn ngay trên điện thoại.</small></span><button class="btn sm" onclick="batNhanTb().then(()=>{const g=document.getElementById('ntbGoiY');if(g)g.innerHTML=''})">Bật</button><button class="x" aria-label="Ẩn" onclick="store.set('ntbAn',1);this.closest('.ntbgy').remove()">✕</button></div>`;
+}
+/* Gia hạn đăng ký khi trình duyệt tự đổi địa chỉ nhận */
+setTimeout(async () => { try { if (!NTB.hoTro() || Notification.permission !== 'granted') return; const s = await NTB.sub(); if (s && store.get('ntbBat')) api('dangKyNhan', { endpoint: s.endpoint, origin: location.origin }, true).catch(() => { }); } catch (e) { } }, 6000);
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', ev => { const ma = ev.data && ev.data.moTb; if (ma) apiPublic('thongBao').then(d => { TBL = d; openTb(ma); }).catch(() => { }); });
