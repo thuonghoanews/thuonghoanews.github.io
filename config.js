@@ -1,14 +1,8 @@
 /*
- * CẤU HÌNH THƯỢNG HÒA NEWS+. Không đưa khóa bí mật, mật khẩu hay dữ liệu dân cư vào file này (file công khai trên GitHub).
- *
- * API_URL : dán "URL ứng dụng web" lấy ở Apps Script (Triển khai → Quản lý các bản triển khai),
- *           dạng https://script.google.com/macros/s/..../exec
- * APP_NAME: tên app hiển thị khi chưa tải xong (tên chính thức lấy từ trang CauHinh của Google Sheet).
- *           Nhớ sửa cả "name" và "short_name" trong file manifest.webmanifest cho khớp.
- * APP_URL : đường link app trên GitHub Pages (in lên phiếu cấp mã PIN cho người dân).
+ * CẤU HÌNH THƯỢNG HÒA NEWS+ – BẢN CHÍNH THỨC. Không đưa khóa bí mật, mật khẩu hay dữ liệu dân cư vào file này (file công khai trên GitHub).
  */
 window.APP_CONFIG = {
-  API_URL: '',
+  API_URL: 'https://script.google.com/macros/s/AKfycbziJGkOPitgothuiAMUhhnPVu0aulgfxiA-qube6GHWAQbYgs_LP4zcijWdqoyRUmc5/exec',
   APP_NAME: 'Thượng Hòa News+',
-  APP_URL: ''
+  APP_URL: 'https://thuonghoanews.github.io/'
 };
