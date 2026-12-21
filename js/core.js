@@ -302,8 +302,8 @@ function videoNhung(u) {
     return { src: 'https://www.youtube-nocookie.com/embed/' + m[1] + '?rel=0&playsinline=1', anh: 'https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg', doc: /shorts\//i.test(u), nguon: 'YouTube', link: u };
   if ((m = u.match(/tiktok\.com\/@[^/]+\/video\/(\d+)/i))) return { src: 'https://www.tiktok.com/embed/v2/' + m[1], doc: true, nguon: 'TikTok', link: u };
   if ((m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]{20,})/i))) return { src: 'https://drive.google.com/file/d/' + m[1] + '/preview', nguon: 'Google Drive', link: u };
-  if (/^https:\/\/((www|m|web)\.)?(facebook\.com|fb\.watch)\//i.test(u)) return { src: 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(u) + '&show_text=false', doc: /\/reel\//i.test(u), nguon: 'Facebook', link: u };
-  if (/^https:\/\/vt\.tiktok\.com\//i.test(u)) return { src: '', nguon: 'TikTok', link: u };
+  if (/^https:\/\/([\w-]+\.)?(facebook\.com|fb\.watch|fb\.com)\//i.test(u)) return { src: 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(u) + '&show_text=false', doc: /\/reel\//i.test(u), nguon: 'Facebook', link: u };
+  if (/^https:\/\/([\w-]+\.)?tiktok\.com\//i.test(u)) return { src: '', nguon: 'TikTok', link: u };
   return null;
 }
 function videoHtml(t) {
