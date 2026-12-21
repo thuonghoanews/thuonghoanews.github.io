@@ -21,12 +21,21 @@ function vHome() {
   return `<div class="homehero ${CFG.NO_HERO ? 'nophoto' : ''}" style="background-image:url(${HERO_IMG})"><button class="timgoc" id="btnTim" onclick="S.qOpen=true;render();setTimeout(()=>{const q=$('#q');if(q)q.focus()},50)" aria-label="Tìm kiếm">${ic('search', 22)}</button><div class="gr"><small>${hn.chao},</small><b>${esc(ten)}</b><div class="slg">KẾT NỐI THÔNG TIN – NÂNG TẦM TIỆN ÍCH</div>${(INFO.CauNoi || []).length ? `<div class="marq" aria-label="Ca dao, tục ngữ về quê hương"><div class="mq" style="animation-duration:${Math.max(25, INFO.CauNoi.join(' ').length * .22)}s">${[0, 1].map(() => INFO.CauNoi.map(x => `<span>${esc(x)}</span>`).join('')).join('')}</div></div>` : ''}</div></div>
   ${S.qOpen || S.q ? `<div class="search2">${ic('search')}<input type="search" id="q" placeholder="Tìm thông báo, tiện ích, tin tức…" value="${esc(S.q)}" oninput="onSearch(this.value)" aria-label="Tìm kiếm toàn ứng dụng"><button class="x" onclick="S.qOpen=false;S.q='';render()" aria-label="Đóng tìm kiếm">✕</button></div>` : ''}
   ${found || `
-  <div class="today"><div>Dương lịch<b>${hn.duong}</b></div><div>Âm lịch<b>${hn.am}</b></div><div onclick="xemThoiTiet()" style="cursor:pointer">Thời tiết${wx}</div></div>
-  ${khan ? `<button class="alertb" onclick="openTb(${A(khan.ma)})">${ic('alert', 28)}<span><b>${esc(khan.tieuDe)}</b><small>${esc(khan.ngay)} · chạm để xem</small></span></button>` : ''}
-  <div class="big2">
-    <button class="bigc red" onclick="go('cn')">${ic('family', 34)}<b>Gia đình tôi</b><small>${esc(famSub)}</small></button>
-    <button class="bigc blue" onclick="go('map')">${ic('map', 34)}<b>Bản đồ số</b><small>Địa điểm, nhà tôi, chỉ đường</small></button>
+  <div class="hgrid">
+    <div class="hcol">
+      <div class="hlich"><div><small>Dương lịch</small><b>${hn.duong}</b></div><div><small>Âm lịch</small><b>${hn.am}</b></div><div onclick="xemThoiTiet()" style="cursor:pointer"><small>Thời tiết</small><b>${WX ? (WX.t != null ? WX.t + '°C · ' + esc(WX.mo) : esc(WX.msg)) : '…'}</b></div></div>
+      <button class="hbtn xanh" onclick="go('cn')">${ic('family', 18)}<b>Gia đình tôi</b></button>
+      <button class="hbtn vang" onclick="go('map')">${ic('map', 18)}<b>Bản đồ số</b></button>
+    </div>
+    <button class="hthon" onclick="go('md',{mdB:'qh',mdLoai:''})">
+      <small>${esc(INFO.TenXa || 'Xã Vạn Tường')}</small><b>${esc(INFO.TenThon || 'Thôn')}</b>
+      ${(INFO.xoms || []).length ? `<span class="hlbl">${INFO.xoms.length} xóm</span><span class="hxom">${INFO.xoms.map(x => `<i>${esc(x)}</i>`).join('')}</span>` : ''}
+      ${INFO.TruongThon ? `<span class="hlbl">Trưởng thôn</span><span class="hv">${esc(INFO.TruongThon)}</span>` : ''}
+      ${INFO.SdtLienHe ? `<span class="hlbl">Liên hệ Ban thôn</span><span class="hv">${esc(INFO.SdtLienHe)}</span>` : ''}
+      <span class="hmore">Quê hương tôi ${ic('chev', 14)}</span>
+    </button>
   </div>
+  ${khan ? `<button class="alertb" onclick="openTb(${A(khan.ma)})">${ic('alert', 28)}<span><b>${esc(khan.tieuDe)}</b><small>${esc(khan.ngay)} · chạm để xem</small></span></button>` : ''}
   <div class="secx"><h2>Tiện ích</h2><button onclick="go('ti')">Tất cả ${ic('chev', 16)}</button></div>
   <div class="ugrid">${tiNoiBat().map(t => tiCell(t)).join('')}<button class="u" onclick="go('ti')"><i style="background:linear-gradient(140deg,#94a3b8,#334155)">${ic('grid', 24)}</i>Tất cả tiện ích</button></div>
   <div class="secx"><h2>Bản tin Thượng Hòa</h2><button onclick="go('tb',{tbSeg:'tb'})">Xem tất cả ${ic('chev', 16)}</button></div>
