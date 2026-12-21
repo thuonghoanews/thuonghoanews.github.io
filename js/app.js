@@ -76,6 +76,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.DE
 }).catch(() => { });
 $('#logoBox').innerHTML = LOGO;
 render();
+/* 4.1.3: đếm lượt truy cập ẩn danh – 1 lượt/điện thoại/ngày; không gửi thông tin cá nhân. Cán bộ đang đăng nhập không tính. */
+setTimeout(() => { try { const h = today(); if (store.get('ltc') === h || (typeof role === 'function' && role() === 'cb')) return;
+  api('ghiLuot', {}, true).then(() => store.set('ltc', h)).catch(() => { }); } catch (e) { } }, 2500);
 apiPublic('info').then(i => { INFO = Object.assign(INFO, i); if (i.loaiPa) OPT.loaiPa = i.loaiPa; if (i.loaiDd) OPT.loaiDd = i.loaiDd; WX = null; render(); }).catch(() => { });
 if (SES && SES.role === 'cb') loadCB(); else if (SES && SES.role === 'dan' && !SES.needPin) loadMy(); else if (SES && SES.role === 'tv') loadTV();
 /* QR kích hoạt: #kh=MÃ → mở sẵn màn hình kích hoạt (QR không chứa dữ liệu cá nhân) */
