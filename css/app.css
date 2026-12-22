@@ -512,3 +512,14 @@ input[type=checkbox],input[type=radio]{width:18px!important;height:18px;min-widt
 .vcx .item .n.z{background:var(--line,#e2e8f0);color:var(--muted,#64748b)}
 .menu button .mbadge{position:absolute;top:8px;right:8px;min-width:20px;height:20px;border-radius:10px;padding:0 6px;background:#dc2626;color:#fff;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .menu button{position:relative}
+
+/* 4.1.4: Lời chúc mỗi ngày trên ảnh bìa */
+.homehero .loichuc{position:absolute;z-index:2;top:12px;left:14px;right:66px;display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid rgba(245,197,66,.45);border-radius:14px;padding:6px 11px;background:rgba(7,26,61,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font:inherit;cursor:pointer;animation:lcVao .8s ease-out}
+.homehero .loichuc span{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#F5C542}
+.homehero .loichuc i b{display:inline;font-size:13px;color:#F5C542;font-style:normal;text-shadow:none}
+.homehero .loichuc i{font-size:12.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+@keyframes lcVao{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+:root[data-motion=low] .homehero .loichuc{animation:none}
+.homehero{height:208px!important}
+.homehero .gr{bottom:20px!important}
+.lcfull{text-align:center;padding:10px 6px 4px}.lcfull span{font-size:34px}.lcfull p{font-size:19px;line-height:1.5;font-weight:600;margin:8px 0 10px}.lcfull small{color:var(--muted,#64748b)}
