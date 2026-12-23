@@ -523,3 +523,31 @@ input[type=checkbox],input[type=radio]{width:18px!important;height:18px;min-widt
 .homehero{height:208px!important}
 .homehero .gr{bottom:20px!important}
 .lcfull{text-align:center;padding:10px 6px 4px}.lcfull span{font-size:34px}.lcfull p{font-size:19px;line-height:1.5;font-weight:600;margin:8px 0 10px}.lcfull small{color:var(--muted,#64748b)}
+
+/* ===== 4.1.5: dễ dùng cho người lớn tuổi ===== */
+/* Nút đầu trang có chữ */
+.hib.lb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1;position:relative}
+.hib.lb small{font-size:10px;font-weight:700;letter-spacing:.01em;opacity:.95}
+.hib.lb b{font-size:14px}
+/* Nút Phản ánh có chữ */
+.fab.fabpa{width:auto!important;height:50px!important;border-radius:25px!important;padding:0 16px 0 13px!important;display:flex!important;align-items:center;gap:7px;font-size:15px!important;font-weight:800;opacity:1!important}
+.fab.fabpa span{display:inline!important;color:inherit}
+/* Không để thanh dưới che nội dung cuối trang (nút Cài app…) */
+.wrap{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
+/* Tiện ích nhóm, tìm nhanh */
+.tisearch{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--fieldb);border-radius:16px;padding:0 12px;margin:12px 0 4px;color:var(--mut)}
+.tisearch input{border:0;background:transparent;padding:13px 0;box-shadow:none!important}
+.tinoi{border:1.5px solid color-mix(in srgb,var(--gold) 60%,transparent)}
+.tisap{margin:14px 0}.tisap summary{cursor:pointer;color:var(--mut);font-weight:700;padding:10px 4px}
+/* Màn hình chờ gọn */
+.splash img{animation:pop .5s ease both}
+.splash .sl span:nth-child(1){animation-delay:.15s}.splash .sl span:nth-child(2){animation-delay:.3s;color:#FFD34E!important;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+/* Chế độ tối: chữ, liên kết, nút đang chọn đủ tương phản */
+:root[data-ui=dark]{--red:#3D85F5;--red2:#7CB4FF;--blue:#5BC0F8}
+:root[data-ui=dark] a{color:#9CC7FF}
+:root[data-ui=dark] .fsctl button.on,:root[data-ui=dark] .thctl button.on{background:#3D85F5;border-color:#9CC7FF;color:#fff}
+:root[data-ui=dark] .secx button,:root[data-ui=dark] .secx a{color:#9CC7FF}
+:root[data-ui=dark] .muted{color:#B6C4D8}
+:root[data-ui=dark] .chip{color:var(--ink)}
+:root[data-ui=dark] .tag{color:#E2E8F0}
+:root[data-ui=dark] .homehero .slg,:root[data-ui=dark] .homehero .loichuc span{color:#FFD34E}
