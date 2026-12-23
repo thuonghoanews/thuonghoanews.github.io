@@ -53,12 +53,14 @@ function pinIcon(c, i) { return L.divIcon({ className: '', html: `<div class="mp
 function veMap() {
   const el = document.getElementById('lmap'); if (!el) return;
   loadLeaflet().then(() => {
-    if (!document.getElementById('lmap')) return;
+    const moi = document.getElementById('lmap'); if (!moi) return;
+    // 4.1.5: giữ nguyên bản đồ đã tải (ô bản đồ, vị trí đang xem) – chỉ gắn lại vào trang, đỡ giật, đỡ tải lại
+    if (LMAP && LMAP.getContainer() !== moi && LLAY) { const cu = LMAP.getContainer(); moi.replaceWith(cu); setTimeout(() => { try { LMAP.invalidateSize(); } catch (e) { } }, 30); veLop(); return; }
     if (LMAP) { try { LMAP.remove(); } catch (e) { } LMAP = null; }
     const c = center() || [15.39, 108.79];
-    LMAP = L.map('lmap', { zoomControl: false, attributionControl: true }).setView(c, center() ? 16 : 13);
+    LMAP = L.map('lmap', { zoomControl: false, attributionControl: true, preferCanvas: true }).setView(c, center() ? 16 : 13);
     let tileErr = 0, tileOk = 0;
-    const t = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(LMAP);
+    const t = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap', updateWhenIdle: true, keepBuffer: 1 }).addTo(LMAP);
     t.on('tileerror', () => { tileErr++; if (tileErr > 6 && !tileOk) { MAPOK = false; if (S.tab === 'map') render(); } });
     t.on('tileload', () => { tileOk++; MAPOK = true; });
     LLAY = { pub: L.layerGroup(), nha: L.layerGroup(), ho: L.layerGroup(), pa: L.layerGroup(), me: L.layerGroup().addTo(LMAP) };

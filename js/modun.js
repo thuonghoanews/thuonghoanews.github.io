@@ -594,19 +594,22 @@ NHOM4.unshift(['Ứng dụng công dân', [['_xemcd', 'Xem app như người dâ
 /* Nút Quay lại của điện thoại, trình duyệt: lùi về màn trước trong app thay vì thoát app; đang mở bảng thì đóng bảng trước */
 (function () {
   let last = '', tuPop = false;
-  const key = () => JSON.stringify({ t: S.tab, s: S.sub || null, b: S.mdB || null, l: S.mdLoai || null, x: !!S.xemCD });
+  // 4.1.5: ghi thêm mục con (chuyên mục, nhóm, tổ chức…) và đổi đường dẫn (#/trang) để nút Quay lại đi lùi đúng từng bước
+  const key = () => JSON.stringify({ t: S.tab, s: S.sub || null, b: S.mdB || null, l: S.mdLoai || null, x: !!S.xemCD, g: S.tbSeg || null, c: S.gocCm || null, h: S.hnNhom || null, o: S.tcSel || null, m: S.xmTab || null });
+  const url = () => location.pathname + location.search + '#/' + encodeURIComponent(S.tab || 'home') + (S.sub ? '/' + encodeURIComponent(S.sub) : '');
   const old = render;
   render = function () {
     if (S.sub === '_xemcd') { S.sub = null; S.xemCD = true; S.tab = 'home'; }
     old(); const k = key();
-    if (k !== last) { try { if (last && !tuPop) history.pushState({ k }, ''); else history.replaceState({ k }, ''); } catch (e) { } last = k; }
+    if (k !== last) { try { if (last && !tuPop) history.pushState({ k }, '', url()); else history.replaceState({ k }, '', /^#tb-/.test(location.hash) ? undefined : url()); } catch (e) { } last = k; }
     tuPop = false;
   };
+  try { const h = decodeURIComponent((location.hash.match(/^#\/([\w-]+)/) || [])[1] || ''); if (h && ['home', 'ti', 'map', 'tb', 'cn', 'goc', 'tc', 'gm', 'hn', 'pa'].indexOf(h) >= 0) S.tab = h; } catch (e) { }
   addEventListener('popstate', e => {
     const sh = $('#sheet');
     if (sh && !sh.classList.contains('hidden')) { closeSheet(); try { history.pushState({ k: last }, ''); } catch (x) { } return; }
     const k = e.state && e.state.k; if (!k) return;
-    const o = JSON.parse(k); S.tab = o.t; S.sub = o.s; S.mdB = o.b; S.mdLoai = o.l; S.xemCD = o.x; tuPop = true; render(); scrollTo(0, 0);
+    const o = JSON.parse(k); S.tab = o.t; S.sub = o.s; S.mdB = o.b; S.mdLoai = o.l; S.xemCD = o.x; S.tbSeg = o.g || S.tbSeg; S.gocCm = o.c; S.hnNhom = o.h; S.tcSel = o.o; S.xmTab = o.m || S.xmTab; tuPop = true; render(); scrollTo(0, 0);
   });
 })();
 render();

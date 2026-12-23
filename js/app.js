@@ -18,9 +18,11 @@ function brand() {
   $('#appSub').textContent = [INFO.TenThon || 'Thôn Thượng Hòa', INFO.TenXa || 'Xã Vạn Tường'].join(' – ').replace(' (bản demo)', '');
   const r = role(), nm = SES ? (SES.role === 'cb' ? SES.hoTen : (SES.hoTen || SES.maHo)) : '';
   const n = r === 'cb' ? (typeof vcxTong === 'function' ? vcxTong() : (D && D.paMoi) || 0) : soTbMoi();
-  $('#hdBtns').innerHTML = `<button class="hib" onclick="toggleUi()" aria-label="Đổi giao diện sáng, tối">${ic(document.documentElement.dataset.ui === 'dark' ? 'sun' : 'moon', 20)}</button>
-    <button class="hib" onclick="${r === 'cb' ? "moViecCanXuLy()" : "go('tb',{tbSeg:'tb'})"}" aria-label="Thông báo${n ? ', ' + n + ' mới' : ''}">${ic('bell', 20)}${n ? `<span class="dotb">${n > 9 ? '9+' : n}</span>` : ''}</button>
-    <button class="hib" onclick="go(${r === 'cb' ? "'them'" : "'cn'"})" aria-label="${SES ? 'Tài khoản ' + esc(nm) : 'Đăng nhập'}" style="${SES ? 'background:var(--gold);color:#3b2600;font-weight:800' : ''}">${SES ? esc(initials(nm)) : ic('user', 20)}</button>`;
+  // 4.1.5: nút có chữ ghi chú; người dân chỉ giữ nút Sáng/Tối (Thông báo, Cá nhân đã có ở thanh dưới)
+  const toi = document.documentElement.dataset.ui === 'dark';
+  $('#hdBtns').innerHTML = `<button class="hib lb" onclick="toggleUi()" aria-label="Đổi giao diện sáng, tối">${ic(toi ? 'sun' : 'moon', 18)}<small>${toi ? 'Sáng' : 'Tối'}</small></button>`
+    + (r === 'cb' ? `<button class="hib lb" onclick="moViecCanXuLy()" aria-label="Việc cần xử lý${n ? ', ' + n + ' việc' : ''}">${ic('bell', 18)}<small>Việc</small>${n ? `<span class="dotb">${n > 99 ? '99+' : n}</span>` : ''}</button>
+    <button class="hib lb" onclick="go('them')" aria-label="Tài khoản ${esc(nm)}" style="background:var(--gold);color:#3b2600;font-weight:800"><b>${esc(initials(nm))}</b><small>Tôi</small></button>` : '');
   $('#demoNote').innerHTML = window.DEMO ? '<div class="demo">Bản demo, toàn bộ là dữ liệu giả lập. Tải lại trang là mất thay đổi.</div>' : '';
   document.body.classList.toggle('cb', r === 'cb');
 }
@@ -31,12 +33,12 @@ function render() {
   if ((r === 'dan' || r === 'tv') && SES.needPin) { $('#tabs').innerHTML = ''; $('#fab').hidden = true; $('#view').innerHTML = vTaoPin(); return; }
   if (!tabs.some(t => t[0] === S.tab) && !(r !== 'cb' && (EXTRA[S.tab] || S.tab === 'pa'))) S.tab = r === 'cb' ? tabs[0][0] : 'home';
   $('#tabs').innerHTML = tabs.map(([k, l, i, mid]) => {
-    const badge = r === 'cb' && k === 'pa' && D && D.paMoi ? `<span class="dot">${D.paMoi}</span>` : r !== 'cb' && k === 'tb' && soTbMoi() ? `<span class="dot">${soTbMoi()}</span>` : '';
+    const badge = r === 'cb' && k === 'pa' && D && D.paMoi ? `<span class="dot">${D.paMoi}</span>` : r !== 'cb' && k === 'tb' && soTbMoi() ? `<span class="dot">${soTbMoi() > 99 ? '99+' : soTbMoi()}</span>` : '';
     if (mid) return `<button class="mid ${S.tab === k ? 'on' : ''}" onclick="go(${A(k)})" aria-label="${l}"><span class="ring">${ic(i, 28)}</span><span class="l">${l}</span></button>`;
     return `<button class="${S.tab === k ? 'on' : ''}" onclick="go(${A(k)})" aria-label="${l}">${ic(i, 24)}<span class="l">${l}</span>${badge}</button>`;
   }).join('');
-  $('#fab').hidden = r === 'cb' ? !(S.tab === 'hodan' || (S.tab === 'them' && ['tb', 'tt', 'quy'].includes(S.sub))) : ['pa', 'cn', 'chat', 'hs'].includes(S.tab);
-  $('#fab').classList.toggle('fabpa', r !== 'cb'); $('#fab').innerHTML = r === 'cb' ? '+' : ic('camera', 24); $('#fab').setAttribute('aria-label', r === 'cb' ? 'Thêm mới' : 'Gửi phản ánh, kiến nghị');
+  $('#fab').hidden = r === 'cb' ? !(S.tab === 'hodan' || (S.tab === 'them' && ['tb', 'tt', 'quy'].includes(S.sub))) : ['pa', 'cn', 'chat', 'hs', 'map', 'ti'].includes(S.tab);
+  $('#fab').classList.toggle('fabpa', r !== 'cb'); $('#fab').innerHTML = r === 'cb' ? '+' : `${ic('camera', 22)}<span>Phản ánh</span>`; $('#fab').setAttribute('aria-label', r === 'cb' ? 'Thêm mới' : 'Gửi phản ánh, kiến nghị');
   const V = {
     guest: { home: vHome, map: vMap, pa: vPhanAnh, tb: vThongBao, cn: vCaNhan },
     dan: { home: vHome, map: vMap, pa: vPhanAnh, tb: vThongBao, cn: vCaNhan },

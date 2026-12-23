@@ -457,12 +457,12 @@ function splash() {
   if (store.get('motion') === 'low' || sessionStorage.getItem('splashed')) return;
   try { sessionStorage.setItem('splashed', '1'); } catch (e) { }
   const s = document.createElement('div'); s.className = 'splash'; s.setAttribute('aria-hidden', 'true');
-  s.innerHTML = `<div class="beam r"></div><div class="beam bl"></div><div class="ring b"></div><div class="ring"></div><img src="${LOGO_URL}" alt=""><div class="sl"><span>KẾT NỐI THÔNG TIN</span><span>NÂNG TẦM TIỆN ÍCH</span></div>`;
-  for (let k = 0; k < 24; k++) { const d = document.createElement('i'); d.className = 'pt'; const a = Math.random() * 6.28, r = 170 + Math.random() * 140;
+  s.innerHTML = `<img src="${LOGO_URL}" alt=""><div class="sl"><span>KẾT NỐI THÔNG TIN</span><span>NÂNG TẦM TIỆN ÍCH</span></div>`;
+  for (let k = 0; k < 0; k++) { const d = document.createElement('i'); d.className = 'pt'; const a = Math.random() * 6.28, r = 170 + Math.random() * 140;
     d.style.cssText = `left:calc(50% + ${Math.cos(a) * r}px);top:calc(45% + ${Math.sin(a) * r}px);--tx:${-Math.cos(a) * r}px;--ty:${-Math.sin(a) * r}px;animation-delay:${Math.random() * .5}s;background:${k % 3 ? '#00C6FF' : '#FFD34E'}`; s.appendChild(d); }
   document.body.appendChild(s);
   const quick = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  setTimeout(() => { s.classList.add('out'); setTimeout(() => s.remove(), 500); }, quick ? 300 : 1800);
+  setTimeout(() => { s.classList.add('out'); setTimeout(() => s.remove(), 500); }, quick ? 250 : 900);
 }
 
 /* ====================================================================

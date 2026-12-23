@@ -193,7 +193,7 @@ function vNhapDL() {
       <div class="sec">Xem trước 10 dòng</div><div class="dtable"><table><tr>${['Xóm', 'Họ tên', 'Năm sinh', 'Địa chỉ', 'Quan hệ', 'Mã hộ tạm'].map(h => `<th>${h}</th>`).join('')}</tr>${n.ok.slice(0, 10).map(r => `<tr><td>${esc(r.xom)}</td><td>${esc(r.hoTen)}</td><td>${esc(r.ngaySinh)}</td><td>${esc(r.diaChi || '')}</td><td>${esc(r.quanHe)}</td><td>${esc(r.maHoTam)}</td></tr>`).join('')}</table></div>
       <div class="btns"><button class="btn ghost" onclick="NHAP.buoc='map';render()">‹ Ghép cột</button><button class="btn" onclick="xacNhanNhap()">${ic('upload')} Nhập ${n.ok.length} dòng</button></div></div>`}`;
 }
-function taiMau() { taiCSV('mau-nhap-du-lieu-tan-hy-360.csv', COT_MAU.slice(0, 14).map(c => c[1]), [['H001', 'Xóm 1', 'Số 1 đường A', 'Nguyễn Văn Mẫu', '01/01/1970', 'Nam', 'Chủ hộ', '', '', 'Thường trú', '', 'Nông dân', 'Bình thường', 'DÒNG MẪU – xóa trước khi nhập']]); }
+function taiMau() { taiCSV('mau-nhap-du-lieu-thuong-hoa.csv', COT_MAU.slice(0, 14).map(c => c[1]), [['H001', 'Xóm 1', 'Số 1 đường A', 'Nguyễn Văn Mẫu', '01/01/1970', 'Nam', 'Chủ hộ', '', '', 'Thường trú', '', 'Nông dân', 'Bình thường', 'DÒNG MẪU – xóa trước khi nhập']]); }
 function parseCSV(t) {
   const rows = []; let row = [], cur = '', q = false; t = t.replace(/^﻿/, '');
   const sep = (t.split('\n')[0].match(/;/g) || []).length > (t.split('\n')[0].match(/,/g) || []).length ? ';' : ',';
@@ -405,7 +405,7 @@ function posterQR(url) {
     <div style="font-size:16pt;font-weight:700;margin-top:8mm">Quét mã để mở ứng dụng</div><div style="font-size:12pt;margin-top:2mm">${esc(url)}</div>
     <div style="text-align:left;font-size:12pt;margin:10mm auto 0;max-width:150mm;line-height:1.5"><b>Cài vào điện thoại:</b> Android: menu ⋮ → Cài đặt ứng dụng. iPhone: Safari → Chia sẻ → Thêm vào MH chính. Mở từ Zalo: ⋯ → Mở bằng trình duyệt.<br><b>Miễn phí</b> · xem tin, thông báo không cần đăng nhập.</div></div>`;
 }
-function taiQR(url) { const svg = QR.svg(url, 600), img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 600; c.getContext('2d').drawImage(img, 0, 0); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'qr-tan-hy-360.png'; a.click(); }; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }
+function taiQR(url) { const svg = QR.svg(url, 600), img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 600; c.getContext('2d').drawImage(img, 0, 0); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'qr-thuong-hoa-news.png'; a.click(); }; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }
 function huongDanCai() { if (DEFER) return doInstall(); openSheet('Cài Thượng Hòa News+', huongDanCaiHtml()); }
 
 async function luuAnhXaNK() { const o = {}; Object.keys(NHAP.map).forEach(k => { if (NHAP.map[k] != null) o[k] = NHAP.head[NHAP.map[k]]; });

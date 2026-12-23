@@ -157,7 +157,7 @@ function banNhapMau(loai, f, h) {
     case 'thongbao': return { tieuDe, noiDung: `${nguon ? 'Thực hiện ' + nguon + ', ' : ''}Ban Nhân dân ${thon} thông báo đến bà con:\n${tieuDe}.\nThời gian: ${tg}.\nĐịa điểm: ${dd}.${dt ? '\nThành phần: ' + dt + '.' : ''}${f.thoiHan ? '\nThời hạn: ' + f.thoiHan + '.' : ''}\nĐề nghị bà con theo dõi, thực hiện.`, loai: /khẩn|bão|lũ|ngập/i.test(ty) ? 'Khẩn' : /họp/i.test(ty) ? 'Họp thôn' : 'Tin chung' };
     case 'tintuc': return { tieuDe, noiDung: `${nguon ? nguon.charAt(0).toUpperCase() + nguon.slice(1) + ' về ' + ty + '.' : tieuDe + '.'}\n\n${chinh || CB_}\n\n${f.thoiGian ? 'Thời gian: ' + f.thoiGian + '. ' : ''}${f.diaDiem ? 'Địa điểm: ' + f.diaDiem + '.' : ''}`, chuyenMuc: 'Tin xã Vạn Tường' };
     case 'zalo': return { noiDung: `THÔNG BÁO – ${tieuDe.toUpperCase()}\n⏰ ${tg}\n📍 ${dd}${dt ? '\n👥 ' + dt : ''}\nChi tiết xem trên ứng dụng Thượng Hòa News+${appUrl() ? ': ' + appUrl() : ''}` };
-    case 'facebook': return { noiDung: `📢 ${tieuDe}\n\n${nguon ? 'Thực hiện ' + nguon + ', ' : ''}Ban Nhân dân ${thon} thông tin đến bà con:\n• Thời gian: ${tg}\n• Địa điểm: ${dd}${dt ? '\n• Thành phần: ' + dt : ''}\n\nBà con theo dõi thông tin chính thức trên ứng dụng Thượng Hòa News+. #TanHy360` };
+    case 'facebook': return { noiDung: `📢 ${tieuDe}\n\n${nguon ? 'Thực hiện ' + nguon + ', ' : ''}Ban Nhân dân ${thon} thông tin đến bà con:\n• Thời gian: ${tg}\n• Địa điểm: ${dd}${dt ? '\n• Thành phần: ' + dt : ''}\n\nBà con theo dõi thông tin chính thức trên ứng dụng Thượng Hòa News+. #ThuongHoaNews` };
     case 'truyenthanh': return { noiDung: `Kính thưa bà con ${thon}.\nSau đây là thông báo về ${ty}.\n${nguon ? 'Thực hiện ' + nguon + '. ' : ''}Thời gian: ${tg}. Địa điểm: ${dd}.${dt ? ' Thành phần: ' + dt + '.' : ''}\nĐề nghị bà con lưu ý, thực hiện. Xin nhắc lại: ${ty}, thời gian ${tg}, tại ${dd}.\nXin cảm ơn bà con đã lắng nghe.` };
     case 'giaymoi': return { donViMoi: 'Ban Nhân dân ' + thon, tieuDe, noiDung: nguon ? 'Thực hiện ' + nguon + '.' : '', thoiGian: (f.thoiGian || '').match(/\d{1,2}\/\d{1,2}\/\d{4}/) ? gioNgay(f.thoiGian) : '', diaDiem: f.diaDiem || '', thanhPhan: dt };
     case 'sukien': return { tieuDe, moTa: nguon, batDau: gioNgay(f.thoiGian || ''), diaDiem: f.diaDiem || '', nhom: /họp/i.test(ty) ? 'Họp dân' : /vệ sinh|môi trường|chủ nhật xanh/i.test(ty) ? 'Môi trường' : 'Sự kiện riêng của thôn' };
@@ -199,7 +199,7 @@ function veBanner() {
   g.font = '600 26px ' + font; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText('Kết nối thông tin – Nâng tầm tiện ích', 60, H - 50);
   const lg = new Image(); lg.onload = () => g.drawImage(lg, W - 200, 40, 140, 140); lg.src = LOGO_URL;
 }
-function taiBanner() { const a = document.createElement('a'); a.href = $('#bnC').toDataURL('image/png'); a.download = 'banner-tan-hy-360.png'; a.click(); luuSP('banner'); }
+function taiBanner() { const a = document.createElement('a'); a.href = $('#bnC').toDataURL('image/png'); a.download = 'banner-thuong-hoa-news.png'; a.click(); luuSP('banner'); }
 async function luuSP(loai) { try { const v = $('#sp_noiDung') ? $('#sp_noiDung').value : ($('#bnT') ? $('#bnT').value : ''); HT1 = await api('capNhatHopThu', { ma: HT1.ma, sanPham: { [loai]: v.slice(0, 3000) } }); } catch (e) { } }
 async function luuVaoHT(loai) {
   try {

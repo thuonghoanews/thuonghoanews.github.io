@@ -1,12 +1,19 @@
 /* 4.1.4: Lời chúc mỗi ngày – 100 lời chúc, đổi lúc 6 giờ sáng (giờ Việt Nam), xoay vòng. */
 const LOI_CHUC = ["Chúc bà con một ngày mới bình an, khỏe mạnh và nhiều niềm vui.","Sáng nay trời mới, lòng mới, chúc mọi nhà ấm êm, thuận hòa.","Chúc cô bác ra đồng thuận lợi, con cháu đến trường chăm ngoan.","Một nụ cười buổi sáng bằng mười thang thuốc bổ. Chúc cả nhà vui khỏe!","Chúc ngày mới làm ăn suôn sẻ, về nhà có bữa cơm sum vầy.","Bình minh đã lên, chúc bà con thêm sức khỏe, thêm niềm tin.","Chúc các cụ cao niên mạnh khỏe, sống vui cùng con cháu.","Ngày mới gõ cửa, chúc mọi người làm gì cũng thuận, đi đâu cũng an.","Chúc xóm làng mình ngày càng đẹp, tình làng nghĩa xóm càng thêm gắn bó.","Hít một hơi thật sâu, mỉm cười và bắt đầu ngày mới thật nhẹ nhàng nhé!","Chúc các em học sinh học hành tấn tới, ngoan ngoãn, lễ phép.","Chúc bà con đi biển bình an, thuyền đầy cá, người đầy niềm vui.","Hôm nay hãy dành một lời hỏi thăm cho người hàng xóm nhé!","Chúc mọi người một ngày làm việc hiệu quả, về nhà thảnh thơi.","Ăn sáng đầy đủ, uống đủ nước, giữ gìn sức khỏe nhé bà con!","Chúc gia đình mình luôn đầm ấm, trên kính dưới nhường.","Một ngày tốt lành bắt đầu từ suy nghĩ tích cực. Chúc cả thôn vui vẻ!","Chúc vườn nhà thêm xanh, ruộng đồng thêm tốt, mùa màng bội thu.","Đi đường cẩn thận, đội mũ bảo hiểm, chúc mọi người đi đến nơi về đến chốn.","Chúc bà con giữ vững niềm vui, việc khó rồi cũng sẽ qua.","Sáng nay chúc cả nhà mạnh khỏe, chiều về mâm cơm đủ đầy.","Chúc những người con xa quê luôn bình an và nhớ về quê hương.","Lá lành đùm lá rách, chúc thôn mình luôn đùm bọc, sẻ chia.","Chúc các mẹ, các chị một ngày thật xinh tươi và nhẹ nhõm.","Chúc các anh, các chú làm việc thuận lợi, sức khỏe dồi dào.","Mỗi ngày một việc tốt nhỏ, góp thành xóm làng văn minh. Chúc ngày vui!","Chúc bà con giữ đường làng sạch, nhà cửa gọn, lòng người thảnh thơi.","Hôm nay trời đẹp hay mưa, chúc lòng bà con luôn nắng ấm.","Chúc các cháu nhỏ ăn ngoan, chóng lớn, được yêu thương mỗi ngày.","Chúc mọi người biết đủ là vui, biết chia là giàu.","Ngày mới, cơ hội mới. Chúc bà con nắm bắt được điều tốt lành.","Chúc các gia đình buôn bán đắt hàng, khách đến vui, khách về hài lòng.","Chúc thôn mình mãi bình yên, người người hiền hòa, nhà nhà no ấm.","Một lời cảm ơn, một lời xin lỗi làm ngày mới đẹp hơn. Chúc bà con vui!","Chúc người lao động một ngày nhiều sức khỏe, công việc ổn định.","Chúc các cụ nhiều sức khỏe, là cây cao bóng cả của con cháu.","Hãy nghỉ ngơi đúng lúc, làm việc vừa sức. Chúc bà con mạnh khỏe!","Chúc ngày mới tươi như hoa, ấm như nắng, êm như gió quê nhà.","Chúc các bạn trẻ thôn mình luôn nhiệt huyết, sống đẹp, sống có ích.","Chúc bà con gặp nhiều may mắn, việc gì cũng hanh thông.","Quê mình đẹp nhất khi mọi người cùng chung tay. Chúc một ngày ý nghĩa!","Chúc gia đình anh chị hạnh phúc, con cái hiếu thảo, giỏi giang.","Sáng nay hãy uống một ly nước ấm và mỉm cười thật tươi nhé!","Chúc bà con trồng gì tốt nấy, nuôi gì khỏe nấy.","Chúc những ai đang mệt mỏi sẽ tìm được sự bình yên hôm nay.","Một ngày an lành là món quà quý nhất. Chúc cả thôn nhận đủ quà!","Chúc các thầy cô dạy tốt, học trò chăm ngoan, trường lớp vui tươi.","Chúc nhà nhà đủ đầy, người người khỏe mạnh, xóm làng yên vui.","Chúc bà con luôn cẩn thận với cuộc gọi lạ, giữ an toàn tài sản nhé!","Chúc ngày mới thật nhiều năng lượng, làm việc gì cũng tới nơi tới chốn.","Chúc các cặp vợ chồng thương yêu, nhường nhịn, cùng nhau vun vén.","Chúc mọi người một ngày không vội vã, không lo âu, chỉ có bình an.","Chúc các bậc cha mẹ luôn khỏe mạnh để con cháu được báo hiếu.","Ngày đẹp nhất là ngày hôm nay. Chúc bà con sống trọn từng khoảnh khắc!","Chúc thôn mình ngày càng phát triển, người dân ngày càng sung túc.","Chúc mọi người có bữa sáng ngon, chuyện vui và nụ cười rạng rỡ.","Chúc ai đang ốm mau khỏe, ai đang buồn mau vui.","Một ngày làm việc chăm chỉ, một buổi tối quây quần. Chúc bà con trọn vẹn!","Chúc các em thanh niên lao động giỏi, học tập tốt, giữ gìn nếp nhà.","Chúc bà con tiết kiệm điện, nước, giữ gìn môi trường xanh sạch.","Chúc mỗi nhà đều có tiếng cười, mỗi ngõ đều có lời chào thân thiện.","Gió sớm quê nhà mát lành, chúc bà con một ngày khoan khoái.","Chúc các cụ sống lâu, sống khỏe, sống vui, sống có ích.","Chúc mọi người làm việc cẩn thận, an toàn là trên hết.","Chúc ngày mới nhiều tin vui, ít lo toan, thêm thật nhiều may mắn.","Chúc bà con luôn đoàn kết, chung sức xây dựng quê hương giàu đẹp.","Chúc các em nhỏ có một ngày vui chơi an toàn, học được điều hay.","Hôm nay hãy gọi điện hỏi thăm người thân ở xa nhé!","Chúc bà con một ngày nhẹ nhàng như sương sớm, ấm áp như nắng mai.","Chúc mọi công việc đang dang dở đều sớm được hoàn thành tốt đẹp.","Chúc gia đình mình luôn có nhau, vượt qua mọi khó khăn.","Chúc người buôn bán có lời, người làm công có việc, người làm nông được mùa.","Mỗi buổi sáng là một trang mới. Chúc bà con viết nên trang thật đẹp!","Chúc các bà, các mẹ khéo tay, nấu bữa cơm ngon cho cả nhà.","Chúc thôn xóm bình yên, không ốm đau, không tai nạn, không lo lắng.","Chúc những người làm việc thiện luôn được đền đáp bằng niềm vui.","Chúc bà con có giấc ngủ ngon đêm qua và một ngày tràn đầy sức sống.","Chúc ngày mới mọi người thêm yêu quê hương, thêm quý tình làng nghĩa xóm.","Chúc bà con giữ gìn sức khỏe khi trời trở gió, nhớ mặc ấm cho trẻ nhỏ.","Chúc mọi người luôn bình tĩnh, khéo léo, việc lớn hóa nhỏ, việc nhỏ hóa không.","Chúc những người đi làm xa thường xuyên về thăm quê, thăm nhà.","Chúc nhà ai cũng có cây trái sum suê, chim hót ríu rít mỗi sáng.","Chúc bà con một ngày đong đầy yêu thương, nhẹ tênh phiền muộn.","Chúc các em ôn thi thật tốt, bình tĩnh, tự tin, đạt kết quả cao.","Chúc mọi người sống chậm lại một chút để thấy đời thật đẹp.","Chúc gia đình bà con phúc lộc đầy nhà, an khang thịnh vượng.","Chúc những ngày mưa không làm buồn lòng, những ngày nắng thêm rạng rỡ.","Chúc bà con dùng điện thoại thông minh thật giỏi, cập nhật tin thôn mỗi ngày.","Chúc mọi người một ngày làm việc tốt, nghỉ ngơi đủ, ăn uống điều độ.","Chúc ông bà, cha mẹ vui khỏe, con cháu sum vầy, nhà cửa ấm êm.","Chúc ngày mới bà con gặp người tốt, nghe điều hay, làm việc thiện.","Chúc thôn mình là nơi ai đi xa cũng nhớ, ai ở gần cũng thương.","Chúc bà con vượt qua mọi khó khăn với nụ cười và lòng kiên nhẫn.","Chúc các cháu đi học về an toàn, về nhà kể chuyện vui cho ông bà nghe.","Chúc mọi người có một ngày thật trọn vẹn: khỏe người, vui lòng, đủ đầy.","Chúc đồng ruộng xanh tươi, biển cả hiền hòa, quê hương thanh bình.","Chúc bà con mỗi ngày học thêm một điều mới, sống thêm một niềm vui.","Chúc mọi người luôn giữ lửa yêu thương trong gia đình và xóm làng.","Ngày mới đã đến, chúc bà con vạn sự như ý, an khang trọn vẹn!","Chúc bà con một ngày mới thật nhiều sức khỏe, niềm vui và bình an."];
+const LOI_CHUC_TOI = ['Chúc bà con buổi tối quây quần ấm áp bên gia đình.', 'Một ngày đã qua, chúc cả nhà nghỉ ngơi thật ngon giấc.', 'Chúc bà con buổi tối bình yên, mai thức dậy thật khỏe khoắn.',
+  'Chúc mọi nhà bữa cơm tối đầm ấm, tiếng cười rộn ràng.', 'Cảm ơn một ngày làm việc vất vả. Chúc bà con tối nay thảnh thơi.', 'Chúc các cháu học bài chăm ngoan, ngủ sớm cho khỏe.',
+  'Chúc bà con đêm nay ngủ ngon, giấc mơ đẹp.', 'Tối nay nhớ khóa cửa, tắt bếp cẩn thận. Chúc cả nhà bình an!', 'Chúc các cụ buổi tối vui vẻ bên con cháu.', 'Chúc xóm làng một đêm yên bình, sáng mai nhiều niềm vui.'];
 function loiChucHomNay() {
   const ds = (INFO.LoiChuc && INFO.LoiChuc.length ? INFO.LoiChuc : LOI_CHUC), ngay = Math.floor((Date.now() + 7 * 3600e3 - 6 * 3600e3) / 864e5);
-  return { i: ((ngay % ds.length) + ds.length) % ds.length, loi: ds[((ngay % ds.length) + ds.length) % ds.length] };
+  let i = ((ngay % ds.length) + ds.length) % ds.length; const gio = new Date(Date.now() + 7 * 3600e3).getUTCHours();
+  if (gio >= 18 || gio < 6) { const j = ((ngay % LOI_CHUC_TOI.length) + LOI_CHUC_TOI.length) % LOI_CHUC_TOI.length; return { i: j, toi: 1, loi: LOI_CHUC_TOI[j] }; }
+  const sang = /sáng|ngày mới|bình minh|đêm qua|bắt đầu/i;
+  if (gio >= 11) for (let k = 0; k < ds.length && sang.test(ds[i]); k++) i = (i + 1) % ds.length;   // trưa, chiều: bỏ câu chỉ hợp buổi sáng
+  return { i, loi: ds[i] };
 }
 function moLoiChuc() {
   const c = loiChucHomNay(), txt = c.loi + ' – ' + (INFO.TenApp || document.title);
-  openSheet('Lời chúc hôm nay', `<div class="lcfull"><span>☀</span><p>${esc(c.loi)}</p><small>Lời chúc số ${c.i + 1}/${(INFO.LoiChuc && INFO.LoiChuc.length) || LOI_CHUC.length} · đổi mới lúc 6 giờ sáng mỗi ngày</small></div>
+  openSheet(c.toi ? 'Lời chúc buổi tối' : 'Lời chúc hôm nay', `<div class="lcfull"><span>${c.toi ? '☾' : '☀'}</span><p>${esc(c.loi)}</p><small>${c.toi ? 'Lời chúc buổi tối' : 'Lời chúc đổi mới lúc 6 giờ sáng mỗi ngày'}</small></div>
     <div class="btns"><button class="btn" onclick="(navigator.share?navigator.share({text:${A(txt)}}):navigator.clipboard.writeText(${A(txt)}).then(()=>toast('Đã sao chép lời chúc.'))).catch(()=>{})">${ic('share')} Gửi lời chúc</button></div>`);
 }
 /* ====================================================================
@@ -29,7 +36,7 @@ function vHome() {
     found = `<div class="secx"><h2>Kết quả “${esc(S.q)}”</h2></div>${us.length ? `<div class="ugrid">${us.map(t => tiCell(t)).join('')}</div>` : ''}<div class="list" style="margin-top:10px">${tb.map(tbCard).join('')}${tin.map(newsCard).join('')}</div>${!tb.length && !tin.length && !us.length ? emptyArt('Không tìm thấy kết quả phù hợp.') : ''}`;
   }
   const famSub = SES && SES.role === 'tv' ? 'Cần xác minh công dân' : SES && SES.role === 'dan' ? (MY ? `${MY.mem.length} thành viên · ${MY.quy.mien ? 'được miễn đóng góp' : MY.quy.thieu ? 'chưa đóng góp ' + MY.quy.nam : 'đã đóng góp ' + MY.quy.nam}` : 'Thành viên, đóng góp, khai báo') : 'Đăng nhập để xem';
-  return `<div class="homehero ${CFG.NO_HERO ? 'nophoto' : ''}" style="background-image:url(${HERO_IMG})"><button class="loichuc" onclick="moLoiChuc()" aria-label="Lời chúc hôm nay"><i><b>☀ </b>${esc(loiChucHomNay().loi)}</i></button><button class="timgoc" id="btnTim" onclick="S.qOpen=true;render();setTimeout(()=>{const q=$('#q');if(q)q.focus()},50)" aria-label="Tìm kiếm">${ic('search', 22)}</button><div class="gr"><small>${hn.chao},</small><b>${esc(ten)}</b><div class="slg">KẾT NỐI THÔNG TIN – NÂNG TẦM TIỆN ÍCH</div>${(INFO.CauNoi || []).length ? `<div class="marq" aria-label="Ca dao, tục ngữ về quê hương"><div class="mq" style="animation-duration:${Math.max(25, INFO.CauNoi.join(' ').length * .22)}s">${[0, 1].map(() => INFO.CauNoi.map(x => `<span>${esc(x)}</span>`).join('')).join('')}</div></div>` : ''}</div></div>
+  return `<div class="homehero ${CFG.NO_HERO ? 'nophoto' : ''}" style="background-image:url(${HERO_IMG})"><button class="loichuc" onclick="moLoiChuc()" aria-label="Lời chúc hôm nay"><i><b>${loiChucHomNay().toi ? '☾' : '☀'} </b>${esc(loiChucHomNay().loi)}</i></button><button class="timgoc" id="btnTim" onclick="S.qOpen=true;render();setTimeout(()=>{const q=$('#q');if(q)q.focus()},50)" aria-label="Tìm kiếm">${ic('search', 22)}</button><div class="gr"><small>${hn.chao},</small><b>${esc(ten)}</b><div class="slg">KẾT NỐI THÔNG TIN – NÂNG TẦM TIỆN ÍCH</div>${(INFO.CauNoi || []).length ? `<div class="marq" aria-label="Ca dao, tục ngữ về quê hương"><div class="mq" style="animation-duration:${Math.max(25, INFO.CauNoi.join(' ').length * .22)}s">${[0, 1].map(() => INFO.CauNoi.map(x => `<span>${esc(x)}</span>`).join('')).join('')}</div></div>` : ''}</div></div>
   ${S.qOpen || S.q ? `<div class="search2">${ic('search')}<input type="search" id="q" placeholder="Tìm thông báo, tiện ích, tin tức…" value="${esc(S.q)}" oninput="onSearch(this.value)" aria-label="Tìm kiếm toàn ứng dụng"><button class="x" onclick="S.qOpen=false;S.q='';render()" aria-label="Đóng tìm kiếm">✕</button></div>` : ''}
   ${found || `
   <div class="hgrid">
@@ -39,7 +46,7 @@ function vHome() {
       <button class="hbtn vang" onclick="go('map')">${ic('map', 18)}<b>Bản đồ số</b></button>
     </div>
     <button class="hthon" onclick="go('md',{mdB:'qh',mdLoai:''})">
-      <small>${esc(INFO.TenXa || 'Xã Vạn Tường')}</small><b>${esc(INFO.TenThon || 'Thôn')}</b>
+      <small>${esc(INFO.TenXa || 'Xã Vạn Tường')} · Thôn</small><b>${esc(String(INFO.TenThon || '').replace(/^\s*thôn\s+/i, '') || 'của tôi')}</b>
       ${(INFO.xoms || []).length ? `<span class="hlbl">${INFO.xoms.length} xóm</span><span class="hxom">${INFO.xoms.map(x => `<i>${esc(x)}</i>`).join('')}</span>` : ''}
       ${INFO.TruongThon ? `<span class="hlbl">Trưởng thôn</span><span class="hv">${esc(INFO.TruongThon)}</span>` : ''}
       ${INFO.SdtLienHe ? `<span class="hlbl">Liên hệ Ban thôn</span><span class="hv">${esc(INFO.SdtLienHe)}</span>` : ''}
@@ -56,8 +63,32 @@ function vHome() {
   <div class="secx"><h2>Kết nối</h2></div>${connLinks() || '<p class="muted">Thôn chưa cập nhật liên kết Zalo, Facebook.</p>'}`}`;
 }
 /* ---------- Tất cả tiện ích (ghim yêu thích) ---------- */
+/* 4.1.5: Tiện ích – hay dùng ở trên, còn lại xếp nhóm, có ô tìm nhanh; mục "Sắp có" gom cuối, thu gọn */
+const TI_NHOM = [
+  ['Gia đình tôi', ['giadinh', 'khaibao', 'quy', 'giaymoi']],
+  ['Tin tức, thông báo', ['thongbao', 'tinxa', 'lich', 'homnay', 'truyenthanh']],
+  ['An toàn, cảnh báo', ['luadao', 'anninh', 'thientai', 'thoitiet', 'catdien', 'rac']],
+  ['Liên hệ, hỗ trợ', ['phananh', 'danhba', 'tochuc', 'dvc', 'bando']]
+];
+function vTienIchNhom() {
+  const bat = tiBat(), q = fold(S.tiQ || ''), noi = tiNoiBat(), daXep = new Set();
+  const loc = ds => ds.filter(t => !q || fold(t[1]).indexOf(q) >= 0);
+  const luoi = ds => `<div class="ugrid">${ds.map(t => tiCell(t)).join('')}</div>`;
+  const tim = `<div class="tisearch">${ic('search', 18)}<input id="tiQ" type="search" placeholder="Tìm tiện ích, VD: rác, điện, lừa đảo…" value="${esc(S.tiQ || '')}" oninput="S.tiQ=this.value;clearTimeout(window._tiT);window._tiT=setTimeout(()=>{render();const e=$('#tiQ');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},250)" aria-label="Tìm tiện ích"></div>`;
+  if (q) { const kq = loc(bat.filter(t => t[4] !== 'soon')); return `<div class="hero"><small>Tiện ích</small><b>Tìm tiện ích</b></div>${tim}${kq.length ? luoi(kq) : '<p class="muted" style="text-align:center">Không thấy tiện ích phù hợp.</p>'}`; }
+  const m = {}; bat.forEach(t => m[t[0]] = t);
+  const nhom = TI_NHOM.map(([ten, ks]) => [ten, ks.map(k => m[k]).filter(t => t && t[4] !== 'soon')]);
+  nhom.forEach(([, ds]) => ds.forEach(t => daXep.add(t[0])));
+  const khac = bat.filter(t => !daXep.has(t[0]) && t[4] !== 'soon'), sap = bat.filter(t => t[4] === 'soon');
+  if (khac.length) nhom.push(['Tiện ích khác', khac]);
+  return `<div class="hero"><small>Tiện ích</small><b>Tiện ích của thôn</b><span>Bấm vào biểu tượng để mở. Hay dùng ở trên cùng.</span></div>${tim}
+    <div class="secx"><h2>Hay dùng</h2><button onclick="S.pinMode=true;render()">${ic('star', 14)} Chọn lại</button></div><div class="card tinoi">${luoi(noi)}</div>
+    ${nhom.filter(g => g[1].length).map(([ten, ds]) => `<div class="secx"><h2>${esc(ten)}</h2></div><div class="card">${luoi(ds)}</div>`).join('')}
+    ${sap.length ? `<details class="tisap"><summary>Sắp có (${sap.length})</summary>${luoi(sap)}</details>` : ''}`;
+}
 function vTienIch() {
   const pinMode = S.pinMode;
+  if (!pinMode) return vTienIchNhom();
   return `<div class="hero"><small>Thượng Hòa News+</small><b>Tất cả tiện ích</b><span>${pinMode ? 'Chạm vào tiện ích để ghim hoặc bỏ ghim trên trang chủ (tối đa 7).' : 'Chạm để mở. Ban thôn có thể bật, tắt, sắp xếp tiện ích trong Trung tâm quản trị.'}</span></div>
   <div class="btns"><button class="btn ${pinMode ? '' : 'ghost'}" onclick="S.pinMode=!S.pinMode;render()">${ic('star')} ${pinMode ? 'Xong' : 'Ghim tiện ích yêu thích'}</button></div>
   <div class="ugrid">${tiBat().map(t => tiCell(t, { pin: pinMode })).join('')}</div>`;
@@ -69,7 +100,7 @@ function loadPublic() {
 function danhBa() {
   const ds = INFO.danhBa || [];
   openSheet('Danh bạ, đường dây nóng', ds.length ? ds.map(x => `<div class="mem"><span class="av n" style="width:38px;height:38px">${ic('phone')}</span><span class="t"><b>${esc(x.ten)}</b><br><small>${esc(x.sdt)}</small></span><a class="btn sm" href="tel:${esc(String(x.sdt).replace(/[^\d+]/g, ''))}">Gọi</a></div>`).join('')
-    : '<p class="muted">Thôn chưa cập nhật danh bạ. (Cán bộ cập nhật trong Cấu hình, mục Đường dây nóng.)</p>');
+    : '<p class="muted">Thôn chưa cập nhật danh bạ.' + (role() === 'cb' ? ' (Cán bộ cập nhật trong Cấu hình, mục Đường dây nóng.)' : '') + '</p>');
 }
 
 function chiaSeNha() {
@@ -242,7 +273,7 @@ function fmtNs(el) { let v = el.value.replace(/[^\d]/g, '').slice(0, 8); if (v.l
 function vLogin() {
   if (INFO.tachBiet) return vLogin41();
   const m = S.loginAs || 'dan', demo = window.DEMO;
-  const seg = [['dan', 'Người dân'], ['tv', 'Thành viên 360'], ['cb', 'Cán bộ']].map(([k, l]) => `<button class="${m === k ? 'on' : ''}" onclick="S.loginAs='${k}';S.askPin=S.askKh=S.askOtp=S.askNs=S.dangKy=false;render()">${l}</button>`).join('');
+  const seg = [['dan', 'Người dân'], ['tv', 'Tài khoản SĐT'], ['cb', 'Cán bộ']].map(([k, l]) => `<button class="${m === k ? 'on' : ''}" onclick="S.loginAs='${k}';S.askPin=S.askKh=S.askOtp=S.askNs=S.dangKy=false;render()">${l}</button>`).join('');
   let f = '';
   if (m === 'dan' && (!S.loginMode || S.loginMode === 'mot')) f = `<div class="f"><label for="ldd">Họ tên, số điện thoại hoặc số CCCD</label><input id="ldd" autocomplete="username" value="${esc(S.lDd || '')}" placeholder="VD: 0905 xxx xxx"></div>
     ${S.askNs ? `<div class="f"><label for="lns">Ngày sinh (để xác định đúng người)</label><input id="lns" inputmode="numeric" maxlength="10" value="${esc(S.lNs || '')}" placeholder="ngày/tháng/năm" oninput="fmtNs(this)"></div>` : ''}
@@ -251,9 +282,9 @@ function vLogin() {
     <div class="f"><label for="lpw">Mã PIN hộ (6 số)</label><input id="lpw" type="password" inputmode="numeric" maxlength="6"></div>`
   : `<div class="f"><label for="lten">Họ và tên</label><input id="lten" autocomplete="name" value="${esc(S.lTen || '')}" placeholder="VD: Nguyễn Văn An"></div>
     <div class="f"><label for="lns">Ngày sinh</label><input id="lns" inputmode="numeric" maxlength="10" value="${esc(S.lNs || '')}" placeholder="ngày/tháng/năm" oninput="fmtNs(this)"></div>
-    ${S.askKh ? `<div class="f"><label for="lkh">Mã kích hoạt (trên phiếu hoặc QR cán bộ thôn cấp)</label><input id="lkh" autocapitalize="characters" placeholder="VD: AB2C-D3EF" value="${esc(S.khQR || '')}"><div class="hint">Lần đầu sử dụng cần mã kích hoạt. Chưa có mã: liên hệ cán bộ thôn để được xác minh, hoặc đăng ký Thành viên 360 rồi gửi đề nghị xác minh.</div></div>` : ''}
+    ${S.askKh ? `<div class="f"><label for="lkh">Mã kích hoạt (trên phiếu hoặc QR cán bộ thôn cấp)</label><input id="lkh" autocapitalize="characters" placeholder="VD: AB2C-D3EF" value="${esc(S.khQR || '')}"><div class="hint">Lần đầu sử dụng cần mã kích hoạt. Chưa có mã: liên hệ cán bộ thôn để được xác minh, hoặc đăng ký tài khoản người dân rồi gửi đề nghị xác minh.</div></div>` : ''}
     ${S.askPin ? `<div class="f"><label for="lpw">Mã PIN của bạn (6 số)</label><input id="lpw" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>` : ''}`;
-  else if (m === 'tv') f = S.dangKy ? `<p class="muted">Thành viên 360 dành cho người dân Thượng Hòa, người Thượng Hòa xa quê, hộ kinh doanh và người quan tâm. Bắt buộc: họ tên, số điện thoại, mã PIN. Không cần CCCD.</p>
+  else if (m === 'tv') f = S.dangKy ? `<p class="muted">tài khoản người dân dành cho người dân Thượng Hòa, người Thượng Hòa xa quê, hộ kinh doanh và người quan tâm. Bắt buộc: họ tên, số điện thoại, mã PIN. Không cần CCCD.</p>
     <div class="f"><label for="rten">Họ và tên *</label><input id="rten" autocomplete="name"></div>
     <div class="f"><label for="rsdt">Số điện thoại *</label><input id="rsdt" inputmode="tel" autocomplete="tel"></div>
     <div class="f"><label for="rloai">Bạn là</label><select id="rloai">${(INFO.loaiTV || ['Người dân Thượng Hòa', 'Người Thượng Hòa xa quê', 'Thành viên cộng đồng', 'Hộ kinh doanh', 'Người quan tâm đến địa phương']).map(x => `<option>${esc(x)}</option>`).join('')}</select></div>
@@ -267,14 +298,14 @@ function vLogin() {
   const nut = m === 'tv' && S.dangKy ? 'Đăng ký' : S.askKh ? 'Kích hoạt' : 'Đăng nhập';
   return `<div class="hero" style="display:flex;gap:14px;align-items:center"><img src="${LOGO_URL}" alt="" style="width:76px;height:76px;border-radius:20px;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.35)"><div><small>NỀN TẢNG CÔNG DÂN SỐ</small><b>Đăng nhập Thượng Hòa News+</b><span>Một tài khoản – nhiều tiện ích. Xem tin, thông báo không cần đăng nhập.</span></div></div>
   ${demo ? `<div class="card demo2"><b>Bản demo – dữ liệu giả lập</b><div class="btns"><button class="btn" onclick="demoVao('dan')">Trải nghiệm công dân</button><button class="btn ghost" onclick="demoVao('cb')">Trải nghiệm cán bộ</button></div>
-    <small>${INFO.tachBiet ? `Đăng nhập thành viên: SĐT <b>${esc(demo.thanhVien.sdt)}</b>, PIN <b>${esc(demo.thanhVien.pin)}</b>, hoặc tự đăng ký tài khoản mới.</small><small style="display:none">` : ''}Thử kích hoạt lần đầu: họ tên <b>${esc(demo.kichHoat.hoTen)}</b>, ngày sinh <b>${esc(demo.kichHoat.ngaySinh)}</b>, mã kích hoạt <b>${esc(demo.kichHoat.ma)}</b>. Thành viên 360: SĐT <b>${esc(demo.thanhVien.sdt)}</b>, PIN <b>${esc(demo.thanhVien.pin)}</b>.</small></div>` : ''}
+    <small>${INFO.tachBiet ? `Đăng nhập thành viên: SĐT <b>${esc(demo.thanhVien.sdt)}</b>, PIN <b>${esc(demo.thanhVien.pin)}</b>, hoặc tự đăng ký tài khoản mới.</small><small style="display:none">` : ''}Thử kích hoạt lần đầu: họ tên <b>${esc(demo.kichHoat.hoTen)}</b>, ngày sinh <b>${esc(demo.kichHoat.ngaySinh)}</b>, mã kích hoạt <b>${esc(demo.kichHoat.ma)}</b>. tài khoản người dân: SĐT <b>${esc(demo.thanhVien.sdt)}</b>, PIN <b>${esc(demo.thanhVien.pin)}</b>.</small></div>` : ''}
   <div class="card"><div class="seg">${seg}</div>
   <form onsubmit="event.preventDefault();doLogin()">${f}<button class="btn" type="submit">${nut}</button></form>
-  ${m === 'dan' && INFO.tachBiet ? `<div class="btns"><button class="btn ghost" type="button" onclick="S.loginAs='tv';S.dangKy=true;render()">${ic('plus')} Chưa có tài khoản? Đăng ký miễn phí</button></div><p class="muted">Quên PIN: nhờ cán bộ thôn cấp mã đặt lại, rồi đăng nhập ở mục Thành viên 360 bằng số điện thoại + mã đó.</p>` : ''}
+  ${m === 'dan' && INFO.tachBiet ? `<div class="btns"><button class="btn ghost" type="button" onclick="S.loginAs='tv';S.dangKy=true;render()">${ic('plus')} Chưa có tài khoản? Đăng ký miễn phí</button></div><p class="muted">Quên PIN: nhờ cán bộ thôn cấp mã đặt lại, rồi đăng nhập ở mục tài khoản người dân bằng số điện thoại + mã đó.</p>` : ''}
   ${m === 'dan' && !INFO.tachBiet ? `<p class="muted"><a href="#" onclick="event.preventDefault();S.loginMode=S.loginMode==='pin'?'ns':'pin';S.askPin=S.askKh=false;render()" style="color:var(--red)">${S.loginMode === 'pin' ? 'Đăng nhập bằng họ tên, ngày sinh' : 'Đăng nhập bằng mã hộ + PIN hộ (phiếu cũ)'}</a></p>
     <p class="muted"><a href="#" onclick="event.preventDefault();S.loginMode=(!S.loginMode||S.loginMode==='mot')?'ns':'mot';S.askPin=S.askKh=S.askNs=false;render()" style="color:var(--red)">${!S.loginMode || S.loginMode === 'mot' ? 'Lần đầu sử dụng: kích hoạt bằng mã cán bộ thôn cấp' : 'Đã có PIN: đăng nhập bằng một ô (họ tên / SĐT / CCCD)'}</a></p>
     <p class="muted">Quên mã PIN, chưa có mã kích hoạt: liên hệ cán bộ thôn${INFO.SdtLienHe ? ' – ' + esc(INFO.SdtLienHe) : ''}.</p>` : ''}
-  ${m === 'tv' ? `<div class="btns"><button class="btn ghost" onclick="S.dangKy=!S.dangKy;S.datLai=false;render()">${S.dangKy ? 'Tôi đã có tài khoản' : 'Đăng ký Thành viên 360'}</button>${S.dangKy ? '' : `<button class="btn ghost" onclick="S.datLai=!S.datLai;render()">${S.datLai ? 'Đăng nhập bằng PIN' : 'Quên PIN? Dùng mã đặt lại'}</button>`}</div>` : ''}
+  ${m === 'tv' ? `<div class="btns"><button class="btn ghost" onclick="S.dangKy=!S.dangKy;S.datLai=false;render()">${S.dangKy ? 'Tôi đã có tài khoản' : 'Đăng ký tài khoản'}</button>${S.dangKy ? '' : `<button class="btn ghost" onclick="S.datLai=!S.datLai;render()">${S.datLai ? 'Đăng nhập bằng PIN' : 'Quên PIN? Dùng mã đặt lại'}</button>`}</div>` : ''}
   ${fsCtl()}</div>${ntbCard()}${installCard()}`;
 }
 /** 4.1: Người dân: số điện thoại + PIN (tự đăng ký); Cán bộ: tài khoản do quản trị cấp. Không đăng nhập bằng họ tên, năm sinh, địa chỉ, CCCD. */
@@ -367,14 +398,14 @@ async function demoVao(k) {
     vaoPhien(r);
   } catch (e) { }
 }
-/* ---------- Thành viên 360 (cấp 2): hồ sơ, đề nghị xác minh ---------- */
+/* ---------- tài khoản người dân (cấp 2): hồ sơ, đề nghị xác minh ---------- */
 let TVI = null;
 function loadTV() { return api('toiLa', {}, true).then(x => { TVI = x; if (['cn', 'home'].includes(S.tab)) render(); }).catch(() => { }); }
 function vThanhVien() {
   if (!TVI) { loadTV(); return skel(3); }
   if (TVI.needPin || SES.needPin) return vTaoPin();
   const yc = TVI.yeuCau || [], cho = yc.find(y => ['Chờ xác minh', 'Cần bổ sung'].includes(y.trangThai));
-  return `<div class="card"><div class="prof"><span class="av">${esc(initials(TVI.hoTen))}</span><div style="flex:1"><b style="font-size:19px">${esc(TVI.hoTen)}</b><div class="muted">${esc(TVI.loai)} · ${esc(TVI.sdt)}</div><span class="tag w">Thành viên 360 · chưa xác minh hồ sơ dân cư</span></div></div></div>
+  return `<div class="card"><div class="prof"><span class="av">${esc(initials(TVI.hoTen))}</span><div style="flex:1"><b style="font-size:19px">${esc(TVI.hoTen)}</b><div class="muted">${esc(TVI.loai)} · ${esc(TVI.sdt)}</div><span class="tag w">Tài khoản người dân · chưa xác minh hồ sơ dân cư</span></div></div></div>
   <div class="card"><h3>${ic('shield')} Xác minh công dân Thượng Hòa</h3>
     <p class="muted">Nếu bạn là người dân có hồ sơ tại thôn, gửi đề nghị để cán bộ đối chiếu và liên kết tài khoản. Sau khi xác minh, bạn xem được Gia đình tôi, nhận giấy mời đích danh, khai báo biến động. Các tiện ích thông thường không cần xác minh.</p>
     ${cho ? `<div class="reply"><b>${esc(cho.trangThai)}</b> · gửi ${esc(cho.ngayGui)}${cho.ketQua ? `<br>Cán bộ: ${esc(cho.ketQua)}` : ''}</div>` : `<button class="btn" onclick="formXacMinh()">${ic('shield')} Gửi đề nghị xác minh</button>`}
